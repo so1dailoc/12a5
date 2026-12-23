@@ -30,14 +30,23 @@ async function run(form,action){const b=form.querySelector("button[type=submit],
 // Auth events may repeat on tab focus, token refresh or a same-origin preview.
 // Only a real identity change triggers a full route reset. Shared SDK storage avoids
 // duplicated, independently rotated refresh tokens in cloned browser tabs.
-let authObserved=false,authUid=null,authLatest=null,authEventEpoch=0;
+let authObserved=false,loginToHome=false,authUid=null,authLatest=null,authEventEpoch=0;
 function handleAuthEvent(event,s){
  const uid=s?.user?.id||null;
- if(event==="PASSWORD_RECOVERY"&&s){seasonRecovery=true;authObserved=true;authUid=uid;authLatest=s;const t=++authEventEpoch;setTimeout(()=>{if(t===authEventEpoch)showRecovery(s);},0);return;}
+ if(event==="PASSWORD_RECOVERY"&&s){loginToHome=false;seasonRecovery=true;authObserved=true;authUid=uid;authLatest=s;const t=++authEventEpoch;setTimeout(()=>{if(t===authEventEpoch)showRecovery(s);},0);return;}
  if(seasonRecovery&&s)return;
  if(authObserved&&uid===authUid){authLatest=s;if(uid&&session?.user?.id===uid)session=s;return;}
  authObserved=true;authUid=uid;authLatest=s;const ticket=++authEventEpoch;
- setTimeout(()=>{if(ticket!==authEventEpoch||(seasonRecovery&&authLatest))return;refresh(authLatest).catch(()=>{say("Không kết nối được. Vui lòng thử lại.");viewLoadFailed();});},0);
+ setTimeout(()=>{if(ticket!==authEventEpoch||(seasonRecovery&&authLatest))return;
+  if(authLatest&&loginToHome){
+   loginToHome=false;
+   portalIntent=false;
+   homeTargetPage=null;
+   currentPage="dashboard";
+   history.replaceState(null,"","/");
+   window.scrollTo(0,0);
+  }
+  refresh(authLatest).catch(()=>{say("Không kết nối được. Vui lòng thử lại.");viewLoadFailed();});},0);
 }
 async function readAccount(g){
  let result;
@@ -177,8 +186,8 @@ async function init(){
  await openPublic();return;}
  db=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  seasonAuthInit();f11AuthInit();
- if(new URLSearchParams(location.search).get("oauth")==="google")portalIntent=true;
- $("loginForm").addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget;run(f,async()=>{portalIntent=true;const r=await db.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});f.elements.password.value="";if(r.error){say(r.error.code==="email_not_confirmed"?"Email chưa xác minh. Hãy gửi lại thư xác minh.":"Đăng nhập không thành công. Kiểm tra email, mật khẩu hoặc kết nối.");return;}});});
+ loginToHome=new URLSearchParams(location.search).get("oauth")==="google";
+ $("loginForm").addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget;run(f,async()=>{loginToHome=true;let r;try{r=await db.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});}catch(err){loginToHome=false;throw err;}finally{f.elements.password.value="";}if(r.error){loginToHome=false;say(r.error.code==="email_not_confirmed"?"Email chưa xác minh. Hãy gửi lại thư xác minh.":"Đăng nhập không thành công. Kiểm tra email, mật khẩu hoặc kết nối.");return;}});});
  $("logout").addEventListener("click",async()=>{const r=await db.auth.signOut({scope:"local"});if(r.error)say("Không đăng xuất được. Hãy đóng tab và thử lại.");});
  $("retry").addEventListener("click",async()=>{try{const r=await db.auth.getSession();if(r.error){say("Không thể lấy lại phiên, vui lòng thử lại.");return;}await refresh(r.data.session);}catch{say("Không kết nối được, vui lòng thử lại.");}});
  $("profileForm").addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget,g=generation;run(f,async()=>{const memberId=me.member_id, record={};for(const k of ["email","phone","birthday","bio"])record[k]=f.elements[k].value.trim()||null;const query=profileExists?db.from("ap_profiles").update(record).eq("member_id",memberId):db.from("ap_profiles").insert({member_id:memberId,...record});const {data,error}=await query.select("member_id").single();if(error||!data)throw error||new Error("No row saved");if(g===generation){profileExists=true;say("Đã lưu hồ sơ.");}});});
