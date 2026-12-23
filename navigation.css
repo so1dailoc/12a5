@@ -1,0 +1,20 @@
+#buildStatus{background:#fff2cc;color:#422f14;padding:12px 5%;font:500 15px/1.55 system-ui;text-align:center}
+#buildStatus[hidden]{display:none!important}
+#portalFooter{overflow-wrap:anywhere}
+/* Neutral first paint; portal chrome can never appear while a route is resolving. */
+body[data-view="loading"] {background:#f7f3e8!important;color:#263c30!important;color-scheme:light;}
+html:has(body[data-view="loading"]) {background:#f7f3e8;}
+body[data-view="loading"] > main,
+body[data-view="loading"] > .topbar,
+body[data-view="loading"] > .portal-footer {display:none!important;}
+.route-loading {min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:28px;background:#f7f3e8;color:#263c30;font:400 14px/1.65 "Be Vietnam Pro",system-ui,sans-serif;}
+.route-loading-card {display:grid;gap:12px;justify-items:center;text-align:center;max-width:380px;width:100%;}
+.route-loading-brand {font:600 clamp(48px,10vw,76px)/1 Lora,Georgia,serif;letter-spacing:-.065em;}
+.route-loading-brand span {color:#913f30;}
+.route-loading-school {color:#6b6c5e;font-size:12px;}
+.route-loading-track {width:104px;height:3px;background:#ddd6c8;border-radius:8px;overflow:hidden;margin:12px 0 0;}
+.route-loading-track:after {content:"";display:block;width:34%;height:100%;background:#913f30;border-radius:8px;animation:route-progress 1.3s ease-in-out infinite;}
+.route-loading-card p {color:#6b6c5e;}
+.route-loading-card button {font:inherit;cursor:pointer;border:1px solid #263c30;padding:8px 16px;border-radius:4px;background:#263c30;color:#fffaf0;}
+@keyframes route-progress {0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
+@media(prefers-reduced-motion:reduce){.route-loading-track:after{animation:none;width:100%;opacity:.7;}}

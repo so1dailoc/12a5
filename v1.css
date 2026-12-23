@@ -1,0 +1,38 @@
+/* Shared page chrome; old Yearbook and Film typography remain intact. */
+.v1-public-nav {align-items:center;gap:clamp(10px,2vw,25px)!important}
+.v1-more {position:relative;z-index:12}
+.v1-more summary {cursor:pointer;font-weight:600;white-space:nowrap}
+.v1-more-list {position:absolute;top:calc(100% + 12px);right:0;min-width:220px;max-height:65vh;overflow:auto;padding:8px;display:grid;background:#f7f3e8;border:1px solid #d9d4c6;box-shadow:0 12px 34px #0002}
+.v1-more-list a {display:block;padding:9px 12px;font-size:.86rem!important;white-space:normal!important}
+#filmHome .v1-more-list {background:#20211f;border-color:#47453e;color:#f6eddb}
+.v1-footer-nav {display:flex!important;flex-wrap:wrap;gap:12px 20px!important;justify-content:center;padding:24px 0;border-bottom:1px solid #80808038;font-size:.8rem!important}
+.v1-footer-nav a {color:inherit;text-decoration:none}
+#filmHome .memory-footer {flex-wrap:wrap}.memory-footer .v1-footer-nav {flex-basis:100%}
+#communityHome {min-height:65vh}
+#yearbookHome #communityHome {background:var(--paper);color:var(--ink)}
+#filmHome #communityHome {background:transparent}
+#yearbookHome #communityHome .community-card h3 {font-size:1.2rem}
+.v1-countdown {display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;border-bottom:1px solid #9996;font-size:.85rem}
+.v1-countdown strong {color:var(--reunion-accent,#a16b46);font-size:1rem}
+.v1-slide-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,26px)}
+.v1-slide-grid.single {grid-template-columns:minmax(0,1fr)}
+.v1-slide-title {padding:10px;margin:0;font:500 clamp(1.2rem,2.5vw,1.8rem)/1.4 Lora,Georgia,serif}
+.v1-slide-frame {display:block;width:100%;aspect-ratio:3/2;background:#111713;border:0;padding:0;border-radius:0;cursor:zoom-in;overflow:hidden;touch-action:pan-y}
+.v1-slide-frame img {width:100%;height:100%;object-fit:contain}
+.v1-slide-caption {padding:9px 5px;margin:0;color:var(--reunion-muted);min-height:43px;overflow-wrap:anywhere}
+.v1-slide-controls {display:flex;align-items:center;justify-content:center;gap:12px;padding:4px;flex-wrap:wrap}
+.v1-slide-controls button {min-height:36px;min-width:36px;color:inherit;background:transparent;border:1px solid var(--reunion-line);border-radius:4px}
+.v1-member {display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.v1-member a {color:var(--c-ink);font-weight:700;font-size:1.05rem}
+.v1-initial {width:68px;height:68px;display:grid;place-items:center;border-radius:50%;background:var(--c-line);font:600 22px Lora,Georgia,serif}
+.v1-photo-button {padding:0;border:0;background:#141615;width:100%;aspect-ratio:3/2;cursor:zoom-in}
+.v1-photo-button img {width:100%;height:100%;object-fit:contain}
+.v1-admin-thumb {width:90px;height:60px;object-fit:contain;background:#171b17;flex:none}
+.v1-comments {border-top:1px solid var(--c-line);margin-top:15px;padding-top:12px;display:grid;gap:8px}
+.v1-comments button,.v1-item .quiet {color:var(--c-ink);background:var(--c-paper);border:1px solid var(--c-line)}
+html[data-accent="forest"] #yearbookHome {--red:#365f42;--reunion-accent:#365f42}
+html[data-accent="warm"] body.public-mode {--mem-accent:#f2b597}
+html[data-accent="forest"] body.public-mode {--mem-accent:#91c9ae}
+@media(max-width:800px){.v1-slide-grid{grid-template-columns:1fr}.v1-public-nav{flex-wrap:wrap}.v1-more-list{right:auto;left:0}.v1-countdown{flex-wrap:wrap}.v1-footer-nav{justify-content:flex-start}#yearbookHome .header-row{flex-wrap:wrap}}
+.v1-member-photo{width:76px!important;height:76px;object-fit:cover;border-radius:50%}
+.v1-fund-chart{margin:12px 0;display:grid;gap:6px}.v1-fund-chart meter{width:100%;height:18px}

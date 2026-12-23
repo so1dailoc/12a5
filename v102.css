@@ -1,0 +1,93 @@
+/* Media: gallery flows across the full page, never inside album cards. */
+#communityHome .v102-media-page{min-width:0;display:grid;gap:clamp(22px,4vw,42px)}
+#communityHome .v102-media-intro{padding:clamp(18px,3vw,32px);border:1px solid var(--c-line);background:var(--c-card);border-radius:10px}
+#communityHome .v102-media-intro p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(14px,2vw,18px)}
+.v102-media-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+.v102-media-actions:empty{display:none}
+#communityHome .v102-media-actions .inline-link,#communityHome .v102-album-detail>.inline-link{background:var(--c-ink);color:var(--c-paper);padding:10px 15px;border:0;min-height:44px;text-decoration:none;font-weight:600;border-radius:5px}
+.v102-media-section{min-width:0;max-width:100%;display:grid;gap:15px}
+#communityHome .v102-media-section h2{margin:0;padding-bottom:12px;border-bottom:1px solid var(--c-line)}
+.v102-album-controls{display:flex;gap:12px;align-items:center}
+.v102-album-controls label{display:grid;gap:5px;width:min(100%,440px);min-width:0;font-size:13px;font-weight:600;color:var(--c-ink)}
+#communityHome .v102-media-page input,#communityHome .v102-media-page select{width:100%;min-width:0;max-width:100%;min-height:44px;border:1px solid var(--c-line);background:var(--c-card);color:var(--c-ink);font:inherit;border-radius:7px;padding:8px 12px}
+.v102-album-detail{min-width:0;display:grid;gap:10px}
+.v102-album-detail>.inline-link{justify-self:start}
+.v102-gallery-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin:8px 0}
+.v102-gallery-filters label{min-width:0;display:grid;gap:5px;align-self:end}
+.v102-gallery-filters input,.v102-gallery-filters select{min-width:0;width:100%}
+.v102-gallery-count{font-size:13px;color:var(--c-muted,var(--muted));margin:0!important}
+.v102-gallery-pager{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.v102-gallery-pager:empty{display:none}
+#communityHome .v102-gallery-pager button{border:1px solid var(--c-line);background:var(--c-card);color:var(--c-ink);min-height:44px;padding:8px 14px}
+#communityHome .v102-media-page .photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.7vw,22px);align-items:start;min-width:0}
+#communityHome .v102-media-page .photo-card{background:var(--c-card);border:1px solid var(--c-line);color:var(--c-ink);padding:8px;gap:6px;border-radius:9px}
+#communityHome .v102-media-page .photo-card strong{font:600 clamp(13px,1.5vw,16px)/1.45 "Be Vietnam Pro",sans-serif;color:var(--c-ink);overflow-wrap:anywhere}
+#communityHome .v102-media-page .photo-card small{font-size:12px;color:var(--c-muted)}
+#communityHome .v102-media-page .media-frame{aspect-ratio:4/3;background:var(--c-paper);border-radius:5px;min-width:0}
+#communityHome .v102-media-page .media-frame img{width:100%;height:100%;object-fit:contain}
+#communityHome .v102-media-page .photo-open{display:block;width:100%;max-width:100%;min-width:0;border:0;background:transparent;padding:0}
+.v102-film-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.v102-film-grid .community-card{min-width:0}
+@media(max-width:760px){
+ #communityHome .community-wrap{padding:24px 16px 44px}
+ #communityHome h1{font-size:clamp(30px,7vw,43px);margin-bottom:20px}
+ #communityHome .v102-media-page .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .v102-media-actions a{flex:1 1 150px}
+ .v102-film-grid{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ .v102-gallery-filters{grid-template-columns:1fr}
+ #communityHome .v102-media-page .photo-card{padding:5px}
+ #communityHome .v102-media-page .photo-card strong{font-size:13px}
+ #communityHome .v102-media-page .photo-card small{font-size:11px}
+}
+@media(max-width:320px){#communityHome .v102-media-page .photo-grid{grid-template-columns:1fr}}
+/* Theme backdrops: local images, never modify the actual class photograph. */
+html[data-theme-preset=yearbook] #yearbookHome .hero{
+ position:relative;isolation:isolate;background:#eee8d9;
+}
+html[data-theme-preset=yearbook] #yearbookHome .hero::before{
+ content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#eee8d9f5,#eee8d9c9),url("assets/class-2006.jpg") center 48%/cover;filter:blur(3px);pointer-events:none
+}
+html[data-theme-preset=film] .memory-hero{position:relative;isolation:isolate}
+html[data-theme-preset=film] .memory-hero::before{
+ content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#141614f5,#141614bf),url("assets/class-2006.jpg") center/cover;filter:blur(5px);pointer-events:none
+}
+html[data-theme-preset=christmas] #yearbookHome{--paper:#f5f2e7;--ink:#12382b;--green:#143d31;--red:#a22337;--line:#d4c6a7}
+html[data-theme-preset=christmas] #yearbookHome .site-header{background:#fff8e9;border-bottom:3px solid #9b283c}
+html[data-theme-preset=christmas] #yearbookHome .v101-season-greeting{
+ background:linear-gradient(100deg,#8c2032,#b33943 45%,#8c2032);color:#fff4d4;border-bottom:1px solid #e7c778;letter-spacing:.025em
+}
+html[data-theme-preset=christmas] #yearbookHome .hero{
+ position:relative;isolation:isolate;overflow:hidden;color:#fff8e6;background:linear-gradient(90deg,#102c23f5 0%,#163c2adb 40%,#193b2a3d 100%),url("assets/christmas-background.webp") center/cover no-repeat;
+}
+html[data-theme-preset=christmas] #yearbookHome .hero h1{color:#fff6db;text-shadow:0 3px 20px #07221990}
+html[data-theme-preset=christmas] #yearbookHome .hero .eyebrow,html[data-theme-preset=christmas] #yearbookHome .hero .intro{color:#f4e9cc}
+html[data-theme-preset=christmas] #yearbookHome .hero .button{background:#a6293e;border-color:#e6bd72;color:#fff6d9;box-shadow:0 6px 20px #091b1780}
+html[data-theme-preset=christmas] #yearbookHome .hero-frame{box-shadow:0 22px 64px #03170e8c;border:1px solid #e5d3a5}
+html[data-theme-preset=christmas] #yearbookHome .hero-frame figcaption{color:#385042}
+html[data-theme-preset=christmas] #yearbookHome .hero-date{color:#fff2ce;border-color:#e1c99166}
+html[data-theme-preset=christmas] #yearbookHome .album-panel{background:linear-gradient(90deg,#163b2aee,#163b2ab5),url("assets/christmas-background.webp") center/cover}
+html[data-theme-preset=christmas] #yearbookHome #communityHome{--c-paper:#f4f0e3;--c-card:#fffaf0;--c-ink:#163c2e;--c-accent:#a22337;--c-line:#d7c8a8;background:linear-gradient(#fff8e7eb,#f4f0e3f7),url("assets/christmas-background.webp") center top/100% auto no-repeat}
+html[data-theme-preset=tet] #yearbookHome .hero{background:linear-gradient(90deg,#fff4d9e8,#fff4d9b3 65%,#fff4d950),url("assets/tet-background.webp") center/cover;position:relative;isolation:isolate;overflow:hidden}
+html[data-theme-preset=tet] #yearbookHome .album-panel{background:linear-gradient(90deg,#871923ee,#a3262db8),url("assets/tet-background.webp") center/cover}
+html[data-theme-preset=tet] #yearbookHome #communityHome{--c-paper:#fff4de;--c-card:#fffaf1;--c-ink:#542322;--c-accent:#a2282b;--c-line:#e3c995;background:linear-gradient(#fff4deee,#fff4defb),url("assets/tet-background.webp") center top/100% auto no-repeat}
+html[data-season-effects=true][data-theme-preset=christmas] #yearbookHome .hero::after{
+ content:"";position:absolute;inset:-90px 0 0;z-index:4;pointer-events:none;opacity:.65;
+ background-image:radial-gradient(circle,#fff9 1.5px,transparent 2.5px),radial-gradient(circle,#fff7 1px,transparent 2px),radial-gradient(circle,#fbe5afaa 2px,transparent 3px);
+ background-size:89px 89px,137px 137px,203px 203px;background-position:7px 11px,40px 30px,57px 12px;
+ animation:v102-snow 12s linear infinite
+}
+@keyframes v102-snow{to{transform:translateY(89px)}}
+html[data-season-effects=true][data-theme-preset=christmas] #yearbookHome .hero-copy::before{color:#e9c77d}
+@media(prefers-reduced-motion:reduce){html[data-season-effects=true][data-theme-preset=christmas] #yearbookHome .hero::after{animation:none;opacity:.35}}
+@media(max-width:680px){
+ html[data-theme-preset=christmas] #yearbookHome .hero{background-image:linear-gradient(180deg,#102c23f0,#193c29c2),url("assets/christmas-background.webp");background-position:center top}
+ html[data-theme-preset=tet] #yearbookHome .hero{background-image:linear-gradient(180deg,#fff4d9ed,#fff4d9c5),url("assets/tet-background.webp");background-position:center top}
+ #yearbookHome .hero-frame{transform:none}
+}
+#yearbookHome .hero-frame img{aspect-ratio:auto;object-fit:contain}
+#communityHome .v102-media-section .v1-item h3{overflow-wrap:anywhere}
+@media(max-width:480px){#yearbookHome .hero-grid{gap:24px;padding-block:38px}#yearbookHome .hero h1{font-size:clamp(36px,12vw,56px)}}
+html[data-theme-preset=christmas] #yearbookHome .hero::after{z-index:0}
+html[data-theme-preset=christmas] #yearbookHome .hero-grid,html[data-theme-preset=christmas] #yearbookHome .hero-date{position:relative;z-index:1}

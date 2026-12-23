@@ -1,0 +1,52 @@
+/* Fitted photo essay; no cropping or facial modifications. */
+.v101-section-off{display:none!important}
+.v101-frame{position:relative;isolation:isolate;background:#e3dfd3;touch-action:pan-y;border:0;padding:0;color:#263c30}
+.v101-frame img[hidden]{display:none!important}
+.v101-image-status{position:absolute;bottom:8px;left:8px;right:8px;padding:8px;background:#f7f3e8ee;color:#24382d;font-size:.82rem;line-height:1.4;text-align:center}
+.v101-image-status[hidden]{display:none!important}
+.v101-wait{visibility:hidden}
+.v101-failed{background:#e7e3d9;color:#4c514b;object-fit:contain;font-size:.8rem}
+.v101-dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.v101-dots button{padding:0!important;min-width:22px;min-height:24px;border:0;background:transparent;color:var(--reunion-muted);font-size:1.2rem}
+.v101-dots button[aria-current=true]{color:var(--reunion-accent);font-weight:800}
+#yearbookHome .reunion-section .reunion-heading h2{font-size:clamp(2rem,4vw,3.65rem)}
+#yearbookHome .reunion-divider h3{font-size:clamp(1.25rem,2.5vw,1.65rem)}
+#yearbookHome .v101-moments{padding-top:0}
+.v101-moments .reunion-image{border:0;padding:0;background:#d9d4c6}
+.v101-moments .reunion-card figcaption{align-items:start}
+.v101-theme-selector{max-width:155px;color:inherit;background:transparent;font:inherit;border:1px solid currentColor;border-radius:5px;padding:6px}
+#filmHome .v101-theme-selector option{background:#222;color:#fff}
+#yearbookHome .v101-theme-selector option{background:var(--paper);color:var(--ink)}
+#yearbookHome #yb-film,#filmHome #styleYearbook,#filmHome #styleFilm{display:none}
+.v101-season-greeting{background:var(--green);color:var(--paper);padding:12px;text-align:center;font:600 1rem/1.45 Lora,Georgia,serif!important}
+html[data-theme-preset=christmas] #yearbookHome{--paper:#f8f5ec;--ink:#19382b;--muted:#456252;--green:#183c2e;--red:#a22c3a;--line:#d9d7ca;--reunion-accent:#a22c3a}
+html[data-theme-preset=christmas] #yearbookHome .hero{background:radial-gradient(circle at 78% 15%,#fdfdfb 0,#f0eee4 26%,transparent 62%),linear-gradient(130deg,#e0e9e0,#f9f6ee)}
+html[data-theme-preset=christmas] #yearbookHome .album-panel{background:linear-gradient(130deg,#123b2a,#285342);color:#fff7d6}
+html[data-theme-preset=christmas] #yearbookHome .site-header{border-bottom:3px solid #ab4149}
+html[data-theme-preset=christmas] #yearbookHome .reunion-section{--reunion-paper:#fffdf6;--reunion-accent:#a22c3a;--reunion-ink:#19382b}
+html[data-theme-preset=tet] #yearbookHome{--paper:#fff5df;--ink:#4b2020;--muted:#79513a;--green:#9b2028;--red:#b8272e;--line:#e4ca99;--reunion-accent:#9b2028}
+html[data-theme-preset=tet] #yearbookHome .site-header{background:#a1232a;color:#fff0cc;border-bottom:3px solid #d9a749}
+html[data-theme-preset=tet] #yearbookHome .brand strong span{color:#f4cf7d}
+html[data-theme-preset=tet] #yearbookHome .hero{background:radial-gradient(ellipse at 75% 18%,#f8df9c,transparent 55%),linear-gradient(120deg,#fff4d9,#fae9c5)}
+html[data-theme-preset=tet] #yearbookHome .album-panel{background:linear-gradient(130deg,#8d1821,#bf382a);color:#fff2cf}
+html[data-theme-preset=tet] #yearbookHome .reunion-section{--reunion-paper:#fffaf0;--reunion-ink:#4b2020;--reunion-accent:#9b2028;--reunion-line:#e4ca99;--reunion-muted:#79513a}
+html[data-theme-preset=tet] #yearbookHome .v1-more-list,html[data-theme-preset=christmas] #yearbookHome .v1-more-list{color:var(--ink);background:var(--paper)}
+html[data-season-effects=true][data-theme-preset=christmas] #yearbookHome .hero-copy:before{content:"✦  ❄  ✧";display:block;color:#a22c3a;font-size:1.8rem;letter-spacing:.35em;margin-bottom:14px}
+html[data-season-effects=true][data-theme-preset=tet] #yearbookHome .hero-copy:before{content:"✿  ✦  ✿";display:block;color:#b8272e;letter-spacing:.35em;font-size:1.8rem;margin-bottom:14px}
+.v101-panel{margin-block:18px}
+.v101-panel>.quiet{margin:4px}
+.v101-preview-dialog{width:min(1100px,95vw);max-height:92dvh;padding:16px;border:1px solid #bcc7c2;border-radius:15px;background:#f4f6f5;color:#193c3a}
+.v101-preview{overflow:auto;max-height:72dvh;background:#dfe6e2;padding:12px}
+.v101-preview.mobile .v101-preview-sample{max-width:390px;margin:auto}
+.v101-preview-sample{padding:clamp(15px,4vw,36px);background:#f7f3e8;color:#263c30;font:400 1rem/1.6 "Be Vietnam Pro",sans-serif}
+.v101-preview-sample h2,.v101-preview-sample h3{font-family:Lora,Georgia,serif}
+.v101-preview-header{font-weight:700;border-bottom:1px solid currentColor;padding-bottom:12px}
+.v101-preview-sample img{width:100%;max-height:340px;object-fit:contain}
+.v101-preview-sample[data-preview-theme=film]{background:#191b1b;color:#f4e5c6}
+.v101-preview-sample[data-preview-theme=christmas]{background:#183c2e;color:#fff4d4}
+.v101-preview-sample[data-preview-theme=tet]{background:#a1232a;color:#fff1ce}
+.v101-pending{padding:12px 16px;border:1px solid #be933b;background:#fff2ca;color:#64440d;border-radius:10px}
+.v101-badge{margin-left:auto;background:#aa432d;color:#fff;border-radius:999px;padding:2px 7px}
+@media(max-width:600px){.v101-theme-selector{max-width:140px}.v101-preview-dialog{padding:8px}.v101-moments .reunion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v101-moments .reunion-card figcaption{padding:5px 0}.v101-moments .reunion-card small{font-size:.65rem}}
+.v101-preview-frame{display:block;border:0;width:100%;height:68dvh;background:#f7f3e8;margin:auto}
+.v101-preview.mobile .v101-preview-frame{max-width:390px}
