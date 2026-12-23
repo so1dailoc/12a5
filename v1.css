@@ -36,3 +36,38 @@ html[data-accent="forest"] body.public-mode {--mem-accent:#91c9ae}
 @media(max-width:800px){.v1-slide-grid{grid-template-columns:1fr}.v1-public-nav{flex-wrap:wrap}.v1-more-list{right:auto;left:0}.v1-countdown{flex-wrap:wrap}.v1-footer-nav{justify-content:flex-start}#yearbookHome .header-row{flex-wrap:wrap}}
 .v1-member-photo{width:76px!important;height:76px;object-fit:cover;border-radius:50%}
 .v1-fund-chart{margin:12px 0;display:grid;gap:6px}.v1-fund-chart meter{width:100%;height:18px}
+
+/* Keep the touch menu outside the scrolling header. */
+html:has(dialog.mobile-sections[open]){overflow:hidden}
+dialog.mobile-sections{
+ margin:auto; padding:0; width:min(440px,calc(100vw - 28px)); max-width:none;
+ max-height:85vh; max-height:85dvh; overflow:hidden; border:0; border-radius:18px;
+ background:var(--menu-bg,#fffaf0);color:var(--menu-ink,#183c30);
+ box-shadow:0 16px 64px #0004;font:500 16px/1.4 "Be Vietnam Pro",system-ui,sans-serif
+}
+dialog.mobile-sections[open]{display:flex;flex-direction:column}
+dialog.mobile-sections::backdrop{background:rgba(12,23,22,.52)}
+html[data-theme-preset=christmas] .mobile-sections{--menu-bg:#fff8ed;--menu-ink:#17432e}
+html[data-theme-preset=tet] .mobile-sections{--menu-bg:#fff4da;--menu-ink:#912528}
+html[data-home-style=film] .mobile-sections{--menu-bg:#212321;--menu-ink:#fff1d7}
+.mobile-sections .sections-heading{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 10px 20px;border-bottom:1px solid #8e8b823d}
+.sections-heading strong{font:600 22px/1.4 Lora,serif}
+.sections-heading button{min-height:44px;padding:0 12px;background:transparent;color:inherit;border:1px solid #8886;border-radius:12px;font:inherit}
+.mobile-sections .sections-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;overscroll-behavior:contain;padding:10px;gap:6px}
+.mobile-sections .sections-links a{display:flex;align-items:center;min-height:50px;padding:10px 12px;background:#85857716;color:inherit;text-decoration:none;border-radius:10px;font-size:15px;overflow-wrap:anywhere}
+.mobile-sections .sections-links a:active{background:#92826042}
+@media(max-width:900px){
+ #yearbookHome .header-row,.memory-header{flex-flow:row wrap;align-items:center;gap:6px 10px}
+ #yearbookHome .yb-controls{position:static;max-width:100%;flex-wrap:wrap}
+ #filmHome .memory-actions{flex-wrap:wrap;max-width:100%}
+ #yearbookHome nav.v1-public-nav,#filmHome nav.v1-public-nav{order:3;flex:1 0 100%;width:100%;max-width:100%;overflow:visible;justify-content:space-between;gap:4px!important;align-items:center;padding:0}
+ .v1-public-nav .v1-more summary{min-height:44px;line-height:44px;font-size:13px}
+}
+@media(max-width:540px){
+ .v1-public-nav>a:nth-of-type(n+4){display:none}
+ #yearbookHome .brand>span{font-size:12px}
+}
+@media(max-width:360px){.v1-public-nav>a:nth-of-type(n+3){display:none}}
+@media(max-width:1024px),(any-pointer:coarse){
+ html body input:not([type=checkbox]):not([type=radio]),html body select,html body textarea,html body [contenteditable=true]{font-size:16px!important}
+}

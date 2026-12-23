@@ -12,11 +12,7 @@ function v1Chrome(sub){
  if(sub){const footer=active.querySelector("footer");footer.before(community);community.hidden=false;}else{community.hidden=true;$("publicHome").append(community);}
 }
 function v1AuthChrome(){
- for(const footer of document.querySelectorAll("#publicHome footer")){
-  let status=footer.querySelector(".build-role");
-  if(!status){status=node("small","build-role wrap");footer.append(status);}
-  status.textContent="12A5 · V1.1.2 · "+(me?roles[me.role]:session?"Chưa được cấp quyền":db?"Khách":"Xem trước");
- }
+
 const label=session&&!me?"Trạng thái tài khoản":me?(me.role==="admin"?"AdminCP":"Tài khoản"):"Đăng nhập";$("yb-enter").textContent=$("publicPortalButton").textContent=label;$("ybLogout").hidden=$("filmLogout").hidden=!session;}
 function v1ApplyConfig(){
  const c=v1Config;document.documentElement.dataset.accent=c.accent;
@@ -101,7 +97,29 @@ async function v1ViewerRender(){const item=v1ViewerRows[v1ViewerIndex];if(!item)
 function initV1(){
  v1ApplyConfig();const dialog=$("reunionViewer");const step=n=>{if(v1ViewerRows.length){v1ViewerIndex=(v1ViewerIndex+n+v1ViewerRows.length)%v1ViewerRows.length;v1ViewerRender();}};
  $("reunionPrev").onclick=()=>step(-1);$("reunionNext").onclick=()=>step(1);$("reunionClose").onclick=()=>dialog.close();dialog.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1);});dialog.addEventListener("close",()=>{v1ViewerToken++;v1ViewerRows=[];$("reunionViewerImage").removeAttribute("src");});
- document.addEventListener("click",e=>{if(e.target.closest(".v1-public-nav a"))for(const d of document.querySelectorAll(".v1-more"))d.open=false;});
+ const menu=node("dialog","mobile-sections"),head=node("div","sections-heading"),close=node("button","","Đóng ×"),links=node("nav","sections-links");
+ menu.setAttribute("aria-label","Chuyên mục");
+ close.type="button";
+ head.append(node("strong","","Chuyên mục"),close);
+ menu.append(head,links);
+ document.body.append(menu);
+ menu.addEventListener("click",e=>{
+  if(e.target===menu||e.target===close||e.target.closest("a"))menu.close();
+ });
+ window.addEventListener("popstate",()=>{if(menu.open)menu.close();});
+ document.addEventListener("click",e=>{
+  const trigger=e.target.closest(".v1-more summary");
+  for(const d of document.querySelectorAll(".v1-more"))if(!d.contains(trigger))d.open=false;
+  if(trigger&&matchMedia("(max-width: 900px)").matches){
+   e.preventDefault();
+   links.replaceChildren(...Array.from(trigger.parentElement.querySelectorAll("a"),a=>a.cloneNode(true)));
+   menu.showModal();
+   links.scrollTop=0;
+  }
+ });
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")for(const d of document.querySelectorAll(".v1-more[open]")){d.open=false;d.querySelector("summary").focus();}
+ });
 }
 function v1Status(id,kind){return id===communityEpoch&&kind===generation&&!$("communityHome").hidden&&!$("publicHome").hidden;}
 async function v1Rpc(name,args={}){return requireResult(await db.rpc(name,args));}
