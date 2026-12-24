@@ -41,9 +41,14 @@ async function f11Funds(root,alive,adminContext=false){
 }
 function f11Rows(rows,manage,fund,reload){
  const container=node("div","f11-list");if(!rows.length)container.append(node("p","muted","Chưa ghi nhận giao dịch."));
- for(const r of rows){const card=node("article","f11-entry");const top=node("div","f11-entry-top");top.append(node("strong","",r.description),node("b",r.direction==="in"?"f11-in":"f11-out",(r.direction==="in"?"+":"−")+money(r.amount)));card.append(top,node("p","", [r.display_name||r.payer||"Không gán thành viên",dateVN(r.occurred_on),f11Kinds[r.kind]||"Giao dịch cũ",r.period_month?r.period_month+"/"+r.period_year:"",r.reversal_of?"Bút toán đảo":r.reversed?"Đã đảo":""].filter(Boolean).join(" · ")));
- const details=[r.category&&"Danh mục: "+r.category,r.payer&&"Người thực hiện: "+r.payer,r.recipient&&"Người nhận: "+r.recipient,r.original_creator&&"Người nhập cũ: "+r.original_creator,r.recorded_by&&"Người ghi sổ: "+r.recorded_by,r.payment_method&&"Thanh toán: "+r.payment_method,r.source_ref&&"Mã: "+r.source_ref].filter(Boolean);if(details.length)card.append(node("small","",details.join(" · ")));
- if(r.direction==="in"&&!r.reversal_of&&!r.reversed)card.append(button("Biên nhận Excel",()=>f11Export([["BIÊN NHẬN 12A5",fund.name],["Mã",r.source_ref||r.id],["Ngày",r.occurred_on],["Thành viên",r.display_name||r.payer||""],["Số tiền",Number(r.amount)],["Nội dung",r.description]],"12A5-bien-nhan-"+r.id)));
+ for(const r of rows){
+ const card=node("article","f11-entry"),top=node("div","f11-entry-top");
+ const incoming=r.direction==="in",person=r.display_name||r.payer;
+ const named=incoming&&person&&!r.reversal_of;
+ top.append(node("strong",named?"fund-payer":"",named?person:r.description),node("b",incoming?"f11-in":"f11-out",(incoming?"+":"−")+money(r.amount)));
+ card.append(top,node("p","",[named?r.description:person,dateVN(r.occurred_on),f11Kinds[r.kind]||"Giao dịch cũ",r.period_month&&!String(r.description).includes(r.period_month+"/"+r.period_year)?r.period_month+"/"+r.period_year:"",r.reversal_of?"Bút toán đảo":r.reversed?"Đã đảo":""].filter(Boolean).join(" · ")));
+ const details=[r.category&&"Danh mục: "+r.category,r.payer&&!(named&&r.payer===person)&&"Người thực hiện: "+r.payer,r.recipient&&"Người nhận: "+r.recipient,r.original_creator&&"Người nhập cũ: "+r.original_creator,r.recorded_by&&"Người ghi sổ: "+r.recorded_by,r.payment_method&&"Thanh toán: "+r.payment_method].filter(Boolean);if(details.length)card.append(node("small","",details.join(" · ")));
+
  if(manage&&r.receipt_path)card.append(button("Mở chứng từ",async()=>{const result=requireResult(await db.storage.from("ap-v11-receipts").createSignedUrl(r.receipt_path,60));window.open(result.signedUrl,"_blank","noopener,noreferrer");}));
  if(manage&&fund.active&&!r.reversal_of&&!r.reversed)card.append(button("Đảo giao dịch",()=>{const req=uuid();modal("Đảo giao dịch",[dateField("date","Ngày đảo"),textarea("reason","Lý do",true,500)],{date:todayVN()},async o=>{if(!confirm("Đảo giao dịch "+money(r.amount)+"?"))throw Error("Đã hủy.");requireResult(await db.rpc("ap_post_transaction",{p_request_id:req,p_fund_id:fund.id,p_member_id:r.member_id,p_direction:r.direction==="in"?"out":"in",p_amount:Number(r.amount),p_occurred_on:o.date,p_description:o.reason,p_reversal_of:r.id}));await reload();});}));container.append(card);}
  return container;
