@@ -24,7 +24,7 @@ function beginViewLoad(){
  viewLoadTimer=setTimeout(()=>viewLoadFailed("Kết nối đang mất nhiều thời gian. Anh có thể thử tải lại."),12000);
 }
 const show = (id,yes) => { $(id).hidden=!yes; if(yes&&["publicHome","portal","login","blocked"].includes(id))selectView(id); };
-function clear(){if(typeof v1ClearProtected==="function")v1ClearProtected();pageRequest++;me=null;profileExists=false; for(const id of ["login","blocked","portal","profile","passwordPanel","admin","dashboard","directory","profilePage","adminNav","adminLabel","publicHome","modulePage","settingsNav","reconcileNav","auditNav"]) show(id,false); $("users").replaceChildren(); $("directoryRows").replaceChildren(); $("stats").replaceChildren(); $("eventPreview").replaceChildren(); $("directoryDetail").replaceChildren(); $("modulePage").replaceChildren(); $("accountSearch").value=""; $("avatarArea").replaceChildren(); $("publicAlbums").replaceChildren(); $("publicTeachers").replaceChildren(); $("publicEvents").replaceChildren(); if($("editDialog").open)$("editDialog").close();if($("viewer").open)$("viewer").close();if($("yb-photo-viewer").open)$("yb-photo-viewer").close();if($("reunionViewer").open)$("reunionViewer").close(); directoryData=[]; $("greeting").textContent=""; $("identity").textContent=""; $("role").textContent=""; for(const id of ["profileForm","passwordForm","loginForm"]) $(id).reset();}
+function clear(){if(typeof v1ClearProtected==="function")v1ClearProtected();pageRequest++;me=null;profileExists=false; for(const id of ["login","blocked","portal","profile","passwordPanel","admin","dashboard","directory","profilePage","adminNav","adminLabel","publicHome","modulePage","trafficNav","settingsNav","reconcileNav","auditNav"]) show(id,false); $("users").replaceChildren(); $("directoryRows").replaceChildren(); $("stats").replaceChildren(); $("eventPreview").replaceChildren(); $("directoryDetail").replaceChildren(); $("modulePage").replaceChildren(); $("accountSearch").value=""; $("avatarArea").replaceChildren(); $("publicAlbums").replaceChildren(); $("publicTeachers").replaceChildren(); $("publicEvents").replaceChildren(); if($("editDialog").open)$("editDialog").close();if($("viewer").open)$("viewer").close();if($("yb-photo-viewer").open)$("yb-photo-viewer").close();if($("reunionViewer").open)$("reunionViewer").close(); directoryData=[]; $("greeting").textContent=""; $("identity").textContent=""; $("role").textContent=""; for(const id of ["profileForm","passwordForm","loginForm"]) $(id).reset();}
 function errorText(e){return e?.code==="42501"?"Không có quyền thực hiện.":e?.code==="23505"?"Thành viên đã liên kết tài khoản khác.":e?.code==="22023"?"Thông tin không hợp lệ, email chưa xác minh hoặc liên kết đã cố định.":"Không thực hiện được. Kiểm tra kết nối và thiết lập, rồi thử lại.";}
 async function run(form,action){const b=form.querySelector("button[type=submit],button:not([type])"); if(b?.disabled)return; if(b)b.disabled=true;try{await action();}catch(e){say(errorText(e));}finally{if(b)b.disabled=false;}}
 // Auth events may repeat on tab focus, token refresh or a same-origin preview.
@@ -61,8 +61,8 @@ async function readAccount(g){
  return result||{error:{code:"NETWORK_ERROR"}};
 }
 async function refresh(s){
- beginViewLoad();const g=++generation; const same=!!s&&session?.user.id===s.user.id; const wanted=homeTargetPage||(same?currentPage:"dashboard"); session=s;clear();show("logout",!!s);$("portalFooter").textContent="Lớp 12A5 · V1.2";$("portalButton").hidden=false;$("linkRequestForm").hidden=true;say("");
- if(!s){$("googleLogin").hidden=false;if(typeof seasonRecovery!=="undefined"){seasonRecovery=false;for(const id of ["loginForm","signupToggle","forgotToggle","resendToggle"])$(id).hidden=false;$("recoveryForm").hidden=true;}portalIntent=false;currentPage="dashboard";$("portalButton").textContent="Đăng nhập";await openPublic();return;}
+ beginViewLoad();const g=++generation; const same=!!s&&session?.user.id===s.user.id; const wanted=homeTargetPage||(same?currentPage:"dashboard"); session=s;clear();show("logout",!!s);$("portalFooter").textContent="Lớp 12A5 · V1.3";$("portalButton").hidden=false;$("linkRequestForm").hidden=true;say("");
+ if(!s){$("googleLogin").hidden=false;if(typeof seasonRecovery!=="undefined"){seasonRecovery=false;for(const id of ["loginForm","signupToggle","forgotToggle","resendToggle"])$(id).hidden=false;$("recoveryForm").hidden=true;}portalIntent=false;currentPage="dashboard";$("portalButton").textContent="Vào lớp";await openPublic();return;}
  const {data,error,stale}=await readAccount(g);if(stale||g!==generation)return;
  if(error||!data){
   const missing=["PGRST202","42883"].includes(error?.code);
@@ -84,7 +84,7 @@ async function refresh(s){
  if(portalIntent&&me.member_id){const r=await db.from("ap_profiles").select("email,phone,birthday,bio").eq("member_id",me.member_id).maybeSingle();if(g!==generation)return;
  if(r.error)say("Không tải được hồ sơ.");else{profileExists=!!r.data;for(const k of ["email","phone","birthday","bio"]) $("profileForm").elements[k].value=r.data?.[k]||"";show("profile",true);}}
  $("portalFooter").textContent+=" · "+roles[me.role];const admin=me.role==="admin";if(admin&&typeof seasonPending==="function")seasonPending(g);
- for(const k of ["v1HomeNav","v1ContentNav","v1SystemNav"])show(k,admin);show("adminNav",admin);show("adminLabel",admin||me.role==="treasurer");show("settingsNav",admin);show("reconcileNav",admin||me.role==="treasurer");show("auditNav",admin||me.role==="treasurer");$("portalButton").textContent=admin?"AdminCP":"Cổng thành viên";
+ for(const k of ["v1HomeNav","v1ContentNav","v1SystemNav"])show(k,admin);show("adminNav",admin);show("adminLabel",admin||me.role==="treasurer");show("settingsNav",admin);show("trafficNav",admin);show("reconcileNav",admin||me.role==="treasurer");show("auditNav",admin||me.role==="treasurer");$("portalButton").textContent=admin?"AdminCP":"Cổng thành viên";
  $("spaceLabel").textContent=admin?"ADMINCP":"CỔNG THÀNH VIÊN";
  homeTargetPage=null;if(!portalIntent){await openPublic();return;}offset=0; show("portal",true);if(me.member_id)loadAvatar(g); await navigate(wanted==="admin"&&!admin?"dashboard":wanted);
 }
@@ -99,7 +99,7 @@ async function loadUsers(g=generation){
  const extra=await f11Call("account_info",{p_ids:r.data.map(u=>u.user_id)}).catch(()=>[]);if(g!==generation||page!==offset||filter!==$("accountFilter").value)return;
  for(const u of r.data){
  const info11=extra.find(x=>x.user_id===u.user_id);if(info11?.requested_name)u.requested_name=info11.requested_name;
-  const card=document.createElement("article");card.className="user";card.dataset.search=[u.email,u.display_name,u.requested_name,roles[u.role],info11?.providers?.join(" ")].filter(Boolean).join(" ");const heading=document.createElement("strong");heading.textContent=u.email;card.append(heading);if(info11?.providers?.length)card.append(node("small","","Đăng nhập: "+info11.providers.join(", ")));
+  const card=document.createElement("article");card.className="user";card.dataset.search=[u.email,u.display_name,u.requested_name,roles[u.role],info11?.providers?.join(" ")].filter(Boolean).join(" ");const heading=document.createElement("strong");heading.textContent=u.email;card.append(heading);if(info11?.providers?.length)card.append(node("small","","Cách vào lớp: "+info11.providers.join(", ")));
   const info=document.createElement("span");info.textContent=(u.display_name||"Chưa liên kết")+" · "+(roles[u.role]||"Chưa phân quyền")+" · "+({active:"Hoạt động",disabled:"Vô hiệu",pending:"Chờ duyệt",unverified:"Chưa xác minh",rejected:"Từ chối"}[u.state]||"Chờ duyệt")+(u.confirmed?"":" · Chưa xác minh email");card.append(info);if(u.requested_name)card.append(node("small","","Tên tự khai: "+u.requested_name));
   if(u.role!=="admin"&&u.user_id!==session.user.id){
    const f=document.createElement("form");
@@ -122,13 +122,13 @@ const resources={
  albums:{title:"Kỷ niệm",table:"ap_albums",cols:"id,title,visibility,external_url",sort:"title",icon:"▧",name:r=>r.title,detail:r=>"Album kỷ niệm"+(r.visibility?" · "+({private:"Riêng tư",members:"Nội bộ",public:"Công khai"})[r.visibility]:"")},
  funds:{title:"Quỹ lớp",table:"ap_funds",cols:"id,name,code,active,opening_balance,opening_date",sort:"name",icon:"₫",name:r=>r.name,detail:r=>[r.code,r.active?"Đang hoạt động":"Chưa hoạt động"].filter(Boolean).join(" · ")}
 };
-const labels={v1home:"Quản lý trang chủ",v1content:"Quản lý ký ức",v1system:"Hệ thống",v1profile:"Kỷ yếu & riêng tư",messages:"Sổ lưu bút",settings:"Cài đặt website",reconcile:"Đối soát quỹ",audit:"Nhật ký",dashboard:"Tổng quan",admin:"Quản lý tài khoản",profilePage:"Hồ sơ & bảo mật",...Object.fromEntries(Object.entries(resources).map(([k,v])=>[k,v.title]))};
+const labels={traffic:"Thống kê truy cập",v1home:"Quản lý trang chủ",v1content:"Quản lý ký ức",v1system:"Hệ thống",v1profile:"Kỷ yếu & riêng tư",messages:"Sổ lưu bút",settings:"Cài đặt website",reconcile:"Đối soát quỹ",audit:"Nhật ký",dashboard:"Tổng quan",admin:"Quản lý tài khoản",profilePage:"Hồ sơ & bảo mật",...Object.fromEntries(Object.entries(resources).map(([k,v])=>[k,v.title]))};
 function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 function placeholder(target,msg){target.replaceChildren(node("p","empty",msg));}
 function listRow(cfg,r){const item=node("article","list-row");item.append(node("span","list-avatar",cfg.icon));const body=node("div");body.append(node("strong","",cfg.name(r)),node("small","",cfg.detail(r)||""));item.append(body);return item;}
 async function navigate(page){
  if(!me||me.status!=="active"||!Object.hasOwn(labels,page)||(page==="admin"&&me.role!=="admin"))return;
- if((["v1home","v1content","v1system"].includes(page)&&me.role!=="admin")||(page==="settings"&&me.role!=="admin")||(["reconcile","audit"].includes(page)&&!["admin","treasurer"].includes(me.role)))return;
+ if((["v1home","v1content","v1system"].includes(page)&&me.role!=="admin")||(["traffic","settings"].includes(page)&&me.role!=="admin")||(["reconcile","audit"].includes(page)&&!["admin","treasurer"].includes(me.role)))return;
  currentPage=page;const id=++pageRequest;show("publicHome",false);show("login",false);show("portal",true);
  $("directoryDetail").replaceChildren();$("modulePage").replaceChildren();
  for(const name of ["dashboard","directory","admin","profilePage","modulePage"])show(name,false);
@@ -138,7 +138,7 @@ async function navigate(page){
  if(page==="dashboard"){show("dashboard",true);await loadDashboard(id);}
  else if(page==="admin"){show("admin",true);await loadUsers();}
  else if(page==="profilePage"){show("profilePage",true);}
- else if(["funds","messages","settings","reconcile","audit","v1home","v1content","v1system","v1profile"].includes(page)){show("modulePage",true); await renderModule(page,id);}
+ else if(["funds","messages","settings","traffic","reconcile","audit","v1home","v1content","v1system","v1profile"].includes(page)){show("modulePage",true); await renderModule(page,id);}
  else {show("directory",true);$("directoryTitle").textContent=labels[page];$("directorySearch").value="";await loadDirectory(id,page);}
 }
 async function loadDashboard(id=pageRequest){
@@ -180,12 +180,12 @@ async function init(){
  const c=window.AP_CONFIG;
  if(!window.supabase||!c||!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(c.url)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(c.key)||c.key.includes("PASTE")){const banner=$("buildStatus");
  banner.hidden=false;
- banner.textContent="12A5 V1.2 · Chế độ xem trước. "+(!window.supabase?"Không tải được thư viện Supabase từ cdn.jsdelivr.net. Kiểm tra mạng rồi tải lại.":"Đang chờ kết nối dữ liệu lớp.")+" Đăng nhập và quản lý đang tạm ẩn.";
+ banner.textContent="12A5 V1.3 · Chế độ xem trước. "+(!window.supabase?"Không tải được thư viện Supabase từ cdn.jsdelivr.net. Kiểm tra mạng rồi tải lại.":"Đang chờ kết nối dữ liệu lớp.")+" Vào lớp và quản lý đang tạm ẩn.";
  await openPublic();return;}
  db=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  seasonAuthInit();f11AuthInit();
  loginToHome=new URLSearchParams(location.search).get("oauth")==="google";
- $("loginForm").addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget;run(f,async()=>{loginToHome=true;let r;try{r=await db.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});}catch(err){loginToHome=false;throw err;}finally{f.elements.password.value="";}if(r.error){loginToHome=false;say(r.error.code==="email_not_confirmed"?"Email chưa xác minh. Hãy gửi lại thư xác minh.":"Đăng nhập không thành công. Kiểm tra email, mật khẩu hoặc kết nối.");return;}});});
+ $("loginForm").addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget;run(f,async()=>{loginToHome=true;let r;try{r=await db.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});}catch(err){loginToHome=false;throw err;}finally{f.elements.password.value="";}if(r.error){loginToHome=false;say(r.error.code==="email_not_confirmed"?"Email chưa xác minh. Hãy gửi lại thư xác minh.":"Chưa vào lớp được. Kiểm tra email, mật khẩu hoặc kết nối.");return;}});});
  $("logout").addEventListener("click",async()=>{const r=await db.auth.signOut({scope:"local"});if(r.error)say("Không đăng xuất được. Hãy đóng tab và thử lại.");});
  $("retry").addEventListener("click",async()=>{try{const r=await db.auth.getSession();if(r.error){say("Không thể lấy lại phiên, vui lòng thử lại.");return;}await refresh(r.data.session);}catch{say("Không kết nối được, vui lòng thử lại.");}});
  $("profileForm").addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget,g=generation;run(f,async()=>{const memberId=me.member_id, record={};for(const k of ["email","phone","birthday","bio"])record[k]=f.elements[k].value.trim()||null;const query=profileExists?db.from("ap_profiles").update(record).eq("member_id",memberId):db.from("ap_profiles").insert({member_id:memberId,...record});const {data,error}=await query.select("member_id").single();if(error||!data)throw error||new Error("No row saved");if(g===generation){profileExists=true;say("Đã lưu hồ sơ.");}});});
