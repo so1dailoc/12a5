@@ -274,18 +274,25 @@ function recapPanel(raw){
  img.alt="";img.loading="lazy";img.src="assets/class-2006.jpg";
  cover.append(img,node("span","cinema-play","▶"));
  if(original)cover.append(node("span","cinema-time","07:05"));
- const close=node("button","cinema-close","Đóng trình phát");
- close.type="button";close.hidden=true;
+ const viewer=node("dialog","recap-viewer"),bar=node("div","film-bar");
+ viewer.setAttribute("aria-label",title);
+ const close=node("button","","✕ Đóng");
+ close.type="button";
+ bar.append(close,link(raw,"Mở trên Drive ↗"));
+ viewer.append(bar);
+ cover.setAttribute("aria-haspopup","dialog");
  cover.onclick=()=>{
+  if(typeof viewer.showModal!=="function"){window.open(raw,"_blank","noopener,noreferrer");return}
   const frame=node("iframe");frame.title=title;
   frame.allowFullscreen=true;frame.allow="fullscreen; picture-in-picture";frame.src=src;
-  screen.replaceChildren(frame);close.hidden=false;frame.focus();
+  viewer.append(frame);viewer.showModal();
  };
- close.onclick=()=>{screen.replaceChildren(cover);close.hidden=true;cover.focus()};
+ close.onclick=()=>viewer.close();
+ viewer.onclose=()=>{viewer.querySelector("iframe")?.remove();if(cover.isConnected)cover.focus({preventScroll:true})};
  screen.append(cover);
- actions.append(close,link(raw,"Mở trên Google Drive ↗"));
+ actions.append(link(raw,"Mở trên Google Drive ↗"));
  panel.append(node("p","cinema-label","12A5   /   PHIM HỘI KHÓA"),node("h2","",title));
  if(original)panel.append(node("p","cinema-copy","Có những năm tháng, chỉ cần nhìn lại là thấy mình trẻ hơn."));
- panel.append(screen,actions);
+ panel.append(screen,actions,viewer);
  return panel;
 }
