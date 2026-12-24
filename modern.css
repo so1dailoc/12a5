@@ -121,3 +121,22 @@ html[data-theme=dark] #portal .f11-out{color:#ffbe88}
 #communityContent .recap12 h2{margin:0 0 14px}
 #communityContent .recap12 iframe{display:block;width:100%;max-width:100%;aspect-ratio:16/9;height:auto;border:0;background:#101c1c;margin-top:16px;border-radius:9px}
 #communityContent .recap12 .v102-media-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+#communityContent .faculty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px);margin:25px 0 36px}
+#communityContent .faculty-card{padding:12px 12px 24px;text-align:center;border-radius:12px}
+#communityContent .faculty-card h3{font:600 clamp(18px,1.6vw,24px)/1.4 Lora,serif;margin:18px 0 5px}
+#communityContent .faculty-card p{margin:4px 0;font-size:14px}
+#communityContent .faculty-card small{letter-spacing:.08em}
+#communityContent .faculty-photo,#directoryRows .faculty-row .faculty-photo{position:relative;display:grid;place-items:center;padding:0;min-width:0;border:0;overflow:hidden;width:100%;aspect-ratio:4/5;border-radius:8px;background:#879a9220;color:inherit;cursor:zoom-in}
+#communityContent .faculty-photo img,#directoryRows .faculty-row .faculty-photo img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center;border-radius:0}
+.faculty-photo .faculty-zoom{position:absolute;bottom:8px;right:8px;border-radius:20px;padding:5px 10px;font:500 12px/1.4 "Be Vietnam Pro",sans-serif;color:#fff;background:#102c34d9}
+#directoryRows .faculty-row .faculty-photo{width:108px;min-width:0;flex:0 0 108px}
+#directoryRows .faculty-row{gap:18px}
+#directoryRows .faculty-row strong{font-size:17px}
+.faculty-photo.faculty-initial{font:500 42px Lora,serif;pointer-events:none}
+dialog.faculty-dialog{width:min(94vw,680px);max-height:94dvh;overflow:auto;padding:12px 12px 20px;border:0;border-radius:16px;background:#102527;color:#fff;text-align:center}
+.faculty-dialog::backdrop{background:#001112db}
+.faculty-dialog img{display:block;width:100%;height:auto;max-height:68dvh;object-fit:contain;margin:10px auto}
+.faculty-dialog small,.faculty-dialog strong{display:block}
+.faculty-dialog button.quiet{background:#ffffff18;color:white;display:block;margin-left:auto}
+@media(max-width:800px){#communityContent .faculty-grid{grid-template-columns:1fr;justify-items:center}#communityContent .faculty-card{width:min(100%,410px)}}
