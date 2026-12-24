@@ -61,7 +61,7 @@ async function readAccount(g){
  return result||{error:{code:"NETWORK_ERROR"}};
 }
 async function refresh(s){
- beginViewLoad();const g=++generation; const same=!!s&&session?.user.id===s.user.id; const wanted=homeTargetPage||(same?currentPage:"dashboard"); session=s;clear();show("logout",!!s);$("portalFooter").textContent="12A5 Alumni Portal · V1.1.2";$("portalButton").hidden=false;$("linkRequestForm").hidden=true;say("");
+ beginViewLoad();const g=++generation; const same=!!s&&session?.user.id===s.user.id; const wanted=homeTargetPage||(same?currentPage:"dashboard"); session=s;clear();show("logout",!!s);$("portalFooter").textContent="12A5 Alumni Portal · V1.2";$("portalButton").hidden=false;$("linkRequestForm").hidden=true;say("");
  if(!s){$("googleLogin").hidden=false;if(typeof seasonRecovery!=="undefined"){seasonRecovery=false;for(const id of ["loginForm","signupToggle","forgotToggle","resendToggle"])$(id).hidden=false;$("recoveryForm").hidden=true;}portalIntent=false;currentPage="dashboard";$("portalButton").textContent="Đăng nhập";await openPublic();return;}
  const {data,error,stale}=await readAccount(g);if(stale||g!==generation)return;
  if(error||!data){
@@ -146,7 +146,7 @@ async function loadDashboard(id=pageRequest){
  for(const key of ["members","teachers","events","albums"]){
   const r=resources[key];const card=node("button","stat glass");card.type="button";card.dataset.page=key;
   const top=node("span","stat-top");top.append(node("span","",r.title),node("span","stat-icon",r.icon));
-  const val=node("strong","","…");card.append(top,val,node("small","","Có quyền xem"));container.append(card);
+  top.lastChild.replaceChildren(icon12(({members:"users",teachers:"graduation-cap",events:"calendar-days",albums:"images"})[key]));const val=node("strong","","…");card.append(top,val,node("small","","Có quyền xem"));container.append(card);
   db.from(r.table).select("id",{count:"exact",head:true}).then(res=>{if(id!==pageRequest||g!==generation)return;val.textContent=res.error||res.count===null?"—":String(res.count);if(res.error||res.count===null)card.lastChild.textContent="Không tải được";}).catch(()=>{if(id===pageRequest&&g===generation){val.textContent="—";card.lastChild.textContent="Không tải được";}});
  }
  const target=$("eventPreview");placeholder(target,"Đang tải…");
@@ -168,11 +168,9 @@ async function loadDirectory(id=pageRequest,page=currentPage){
  directoryData=r.data;if(page==="members"||page==="teachers")directoryData.sort((a,b)=>AP_LOCALE.byGivenName(cfg.name(a),cfg.name(b)));$("directoryNote").textContent=directoryData.length+" mục"+(directoryData.length===1000?" (tối đa 1000 mục)":"")+" · "+((page==="members"||page==="teachers")?"sắp xếp theo tên":"dữ liệu theo quyền");renderDirectory();
  }catch{if(id===pageRequest&&g===generation)placeholder($("directoryRows"),"Không tải được dữ liệu.");}
 }
-function applyTheme(theme){document.documentElement.dataset.theme=theme;$("theme").replaceChildren(document.createTextNode(theme==="dark"?"☀ ":"☾ "),node("span","",theme==="dark"?"Sáng":"Tối"));$("theme").setAttribute("aria-label",theme==="dark"?"Chuyển sang giao diện sáng":"Chuyển sang giao diện tối");try{localStorage.setItem("ap_theme",theme);}catch{}}
 async function init(){
  beginViewLoad();$("routeRetry").addEventListener("click",()=>location.reload());
- let theme="light";try{theme=localStorage.getItem("ap_theme")==="dark"?"dark":"light";}catch{}applyTheme(theme);
- $("theme").addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+ setup12();
  $("menuToggle").addEventListener("click",()=>{const open=$("nav").closest(".sidebar").classList.toggle("menu-open");$("menuToggle").setAttribute("aria-expanded",String(open));});
  document.addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)navigate(b.dataset.page).catch(()=>say("Không tải được trang."));});
  $("refreshDashboard").addEventListener("click",()=>refresh(session).catch(()=>say("Không kết nối được.")));
@@ -182,7 +180,7 @@ async function init(){
  const c=window.AP_CONFIG;
  if(!window.supabase||!c||!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(c.url)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(c.key)||c.key.includes("PASTE")){const banner=$("buildStatus");
  banner.hidden=false;
- banner.textContent="12A5 V1.1.2 · Chế độ xem trước. "+(!window.supabase?"Không tải được thư viện Supabase từ cdn.jsdelivr.net. Kiểm tra mạng rồi tải lại.":"Đang chờ kết nối dữ liệu lớp.")+" Đăng nhập và quản lý đang tạm ẩn.";
+ banner.textContent="12A5 V1.2 · Chế độ xem trước. "+(!window.supabase?"Không tải được thư viện Supabase từ cdn.jsdelivr.net. Kiểm tra mạng rồi tải lại.":"Đang chờ kết nối dữ liệu lớp.")+" Đăng nhập và quản lý đang tạm ẩn.";
  await openPublic();return;}
  db=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  seasonAuthInit();f11AuthInit();
@@ -197,4 +195,5 @@ async function init(){
  $("next").addEventListener("click",()=>{offset+=50;loadUsers();});
  db.auth.onAuthStateChange(handleAuthEvent);
 }
+
 
