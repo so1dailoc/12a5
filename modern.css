@@ -140,3 +140,19 @@ dialog.faculty-dialog{width:min(94vw,680px);max-height:94dvh;overflow:auto;paddi
 .faculty-dialog small,.faculty-dialog strong{display:block}
 .faculty-dialog button.quiet{background:#ffffff18;color:white;display:block;margin-left:auto}
 @media(max-width:800px){#communityContent .faculty-grid{grid-template-columns:1fr;justify-items:center}#communityContent .faculty-card{width:min(100%,410px)}}
+
+section.recap12{box-sizing:border-box;background:linear-gradient(135deg,#193a34,#091c20);color:#fff7e4;padding:clamp(16px,4vw,44px);max-width:960px;width:100%;margin:32px auto 20px;text-align:center;border-radius:14px}
+section.recap12 h2{font:500 clamp(28px,4vw,46px)/1.35 Lora,serif;color:#fff7e4;margin:8px 0}
+.recap12 .cinema-label{font:700 11px/1.6 "Be Vietnam Pro",sans-serif;letter-spacing:.19em;color:#ecc98e;margin:0}
+.recap12 .cinema-copy{font:italic 16px/1.55 Lora,serif;color:#efe6d3;margin:0 auto}
+.recap12 .cinema-screen{position:relative;aspect-ratio:16/9;margin:22px 0 14px;overflow:hidden;border-radius:8px;background:#061310}
+.recap12 .cinema-screen :is(iframe,.cinema-cover,.cinema-cover img){display:block;position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;object-fit:cover;border-radius:0}
+.recap12 .cinema-cover{cursor:pointer;background:#061310}
+.recap12 .cinema-cover img{opacity:.76;object-position:center 58%}
+.cinema-play,.cinema-time{position:absolute;background:#051919bf;color:white}
+.cinema-play{top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(54px,9vw,82px);aspect-ratio:1;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:26px Arial;text-indent:4px}
+.cinema-cover:is(:focus-visible,:hover) .cinema-play{background:#fff;color:#143a31}
+.cinema-time{bottom:10px;right:10px;padding:4px 8px;border-radius:5px;font:600 14px/1.4 monospace}
+.cinema-actions{display:flex;justify-content:center;gap:8px 18px;flex-wrap:wrap;align-items:center}
+.recap12 .cinema-actions :is(a,button){color:#f7dfaf;background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;font:600 14px/1.5 "Be Vietnam Pro",sans-serif;cursor:pointer;padding:10px 0}
+.cinema-actions [hidden]{display:none!important}
