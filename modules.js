@@ -82,7 +82,7 @@ function directoryCard(page,cfg,r){
  if(page==="events")a.append(button("Chương trình / RSVP",()=>eventDetail(r)));
  if(page==="albums")a.append(button("Mở album",()=>albumDetail(r)));
  if(allowedEdit(page)&&editors[page])a.append(button("Chỉnh sửa",()=>editResource(page,r)));
- if(page==="teachers"&&r.image_path?.startsWith("storage:")){const g=generation;mediaFrame(r.image_path,r.name,"teacher-thumb").then(pic=>{if(g===generation&&card.isConnected)card.prepend(pic);});}
+ if(page==="teachers"){card.classList.add("faculty-row");card.querySelector(".list-avatar")?.remove();const g=generation;teacherPortrait(r).then(pic=>{if(g===generation&&card.isConnected)card.prepend(pic);});}
  card.append(a);return card;
 }
 async function loadAvatar(g=generation){
@@ -153,7 +153,7 @@ function openLegacyImport(){
  $("dialogStatus").textContent="Hoàn tất: "+pass+" ảnh; "+failed+" ảnh lỗi (quá 5 MB, định dạng hoặc quyền). Ảnh không khớp không được tải.";
  }catch(e){$("dialogStatus").textContent=niceError(e);}finally{setBusy(false);}};
 }
-const settingsDefaults={title:"Hai mươi năm,\nmột trời kỷ niệm.",intro:"Có những năm tháng không thể nào quên. 12A5 – nơi tình bạn và những câu chuyện thanh xuân vẫn tiếp tục.",contact:"Liên hệ ban quản trị lớp để được hỗ trợ tài khoản và thông tin hội khóa.",faq:""};
+const settingsDefaults={title:V1_DEFAULT.film_title,intro:V1_DEFAULT.intro,contact:"Liên hệ ban liên lạc lớp để được hỗ trợ tài khoản và thông tin hội khóa.",faq:""};
 let ybPhotos=[],ybShown=[],ybLimit=6,ybEra="all",ybViewer=[],ybIndex=0,ybImageEpoch=0,homeTargetPage=null;
 const ybFeatured={id:"featured",caption:"Tổng kết năm học 2006",date_label:"Tháng 5 · 2006",url:"assets/class-2006.jpg"};
 const ybValid=(g,ep)=>g===generation&&ep===publicEpoch&&!$("publicHome").hidden;
@@ -233,7 +233,7 @@ function initYearbook(){
  d.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1);});
 }
 
-const COMMUNITY_TITLES={teachers:"Góc tri ân thầy cô",memories:"Bức tường ký ức",timeline:"Dòng thời gian thanh xuân",birthdays:"Sinh nhật bạn bè",letters:"Hộp thư thời gian 2036",profile:"Hồ sơ kỷ yếu",members:"Danh sách bạn bè",funds:"Quỹ lớp",messages:"Sổ lưu bút",contact:"Liên hệ ban tổ chức",events:"Thông tin hội khóa",faq:"Câu hỏi thường gặp",media:"Ảnh và phim hội khóa"};
+const COMMUNITY_TITLES={teachers:"Góc tri ân thầy cô",memories:"Bức tường ký ức",timeline:"Dòng thời gian thanh xuân",birthdays:"Sinh nhật bạn bè",letters:"Hộp thư thời gian 2036",profile:"Hồ sơ kỷ yếu",members:"Danh sách bạn bè",funds:"Quỹ lớp",messages:"Sổ lưu bút",contact:"Liên hệ ban liên lạc",events:"Thông tin hội khóa",faq:"Câu hỏi thường gặp",media:"Ảnh và phim hội khóa"};
 const communityKey=()=>{const k=new URLSearchParams(location.search).get("view");return Object.hasOwn(COMMUNITY_TITLES,k)?k:null;};
 let portalIntent=false,communityEpoch=0;
 function communityButton(label,fn){return button(label,fn,"community-button");}
@@ -242,7 +242,7 @@ async function openCommunity(key){
  publicEpoch++;const ep=++communityEpoch,g=generation;show("login",false);show("portal",false);show("blocked",false);show("publicHome",true);
  v1Chrome(true);
  v1AuthChrome();
- $("communityTitle").textContent=COMMUNITY_TITLES[key];document.title=COMMUNITY_TITLES[key]+" · 12A5 · THPT Huỳnh Ngọc Huệ";
+ $("communityTitle").textContent=COMMUNITY_TITLES[key];classSEO(key);
  const root=$("communityContent");root.classList.remove("v102-media-page");root.replaceChildren(node("p","community-muted","Đang tải…"));
  if(!db){root.replaceChildren(node("p","community-muted","Chưa kết nối Supabase. Hãy cấu hình và chạy migration 09."));return;}
  try{
@@ -290,7 +290,7 @@ async function renderWebAdmin(root,id){
 }
 
 async function openPublic(){
- const key=communityKey();if(key)return openCommunity(key);communityEpoch++;$("communityContent").replaceChildren();document.title="12A5 · Kỷ yếu THPT Huỳnh Ngọc Huệ · Khóa 2003–2006";$("communityHome").hidden=true;setHomeStyle(document.documentElement.dataset.themePreset||document.documentElement.dataset.homeStyle,false);v1Chrome(false);v1AuthChrome();v1LoadHome().then(()=>v1RenderHome()).catch(()=>{});
+ const key=communityKey();if(key)return openCommunity(key);communityEpoch++;$("communityContent").replaceChildren();classSEO();$("communityHome").hidden=true;setHomeStyle(document.documentElement.dataset.themePreset||document.documentElement.dataset.homeStyle,false);v1Chrome(false);v1AuthChrome();v1LoadHome().then(()=>v1RenderHome()).catch(()=>{});
  const g=generation,ep=++publicEpoch;show("portal",false);show("login",false);show("blocked",false);show("publicHome",true);$("publicPortalButton").textContent=session&&!me?"Trạng thái tài khoản":session?(me?.role==="admin"?"AdminCP ↗":"Cổng thành viên ↗"):"Đăng nhập ↗";
  ybReset();$("ybLogout").hidden=!session;$("filmLogout").hidden=!session; $("yb-enter").textContent=session&&!me?"Trạng thái tài khoản":session?(me?.role==="admin"?"AdminCP":"Cổng thành viên"):"Đăng nhập";
  if(!db){for(const key of ["publicTeachers","publicEvents","publicAlbums"])placeholder($(key),"Bản xem trước · Sau khi kết nối Supabase, nội dung công khai sẽ hiển thị ở đây.");return;}
@@ -435,3 +435,56 @@ function initModules(){
  $("photoPrev").addEventListener("click",()=>{if(viewerIndex>0){viewerIndex--;renderViewer();}});$("photoNext").addEventListener("click",()=>{if(viewerIndex<viewerItems.length-1){viewerIndex++;renderViewer();}});
 }
 init().catch(()=>{say("Không khởi tạo được kết nối.");viewLoadFailed();});
+
+// Keep profile metadata in step with navigation and the existing publishing permissions.
+function classSEO(key="",person=null,rows=[]){
+ const home="https://12a5hnh.id.vn/",brand="12A5 · THPT Huỳnh Ngọc Huệ";
+ const preview=new URLSearchParams(location.search).has("preview");
+ const allowed=!preview&&person?.public_index===true;
+ const list=rows.filter(r=>r.public_index===true);
+ const indexable=!preview&&(!key||allowed||(key==="members"&&list.length>0));
+ let title=key?COMMUNITY_TITLES[key]+" · "+brand:"Lớp 12A5 – THPT Huỳnh Ngọc Huệ | Niên khóa 2003–2006";
+ let description=key?title+" · Khóa 2003–2006, Đại Lộc.":"Trang của lớp 12A5, Trường THPT Huỳnh Ngọc Huệ, Đại Lộc, niên khóa 2003–2006. Tìm bạn cùng lớp, gặp lại thầy cô và xem những bức ảnh từ ngày đi học.";
+ let url=key?home+"?view="+encodeURIComponent(key):home;
+ const profileURL=id=>home+"?view=profile&id="+encodeURIComponent(id);
+ let data=null;
+ if(key==="profile"&&person){
+  url=profileURL(person.id);
+  if(allowed){
+   title=person.name+" · "+brand+" · 2003–2006";
+   description=person.name+" là thành viên lớp 12A5, Trường THPT Huỳnh Ngọc Huệ, Đại Lộc, niên khóa 2003–2006.";
+   data={"@context":"https://schema.org","@type":"ProfilePage",url,mainEntity:{"@type":"Person",name:person.name,url,memberOf:{"@id":home+"#lop"}}};
+  }
+ }
+ if(key==="members"&&indexable){
+  title="Danh sách lớp 12A5 · THPT Huỳnh Ngọc Huệ · 2003–2006";
+  description="Tìm bạn học lớp 12A5, Trường THPT Huỳnh Ngọc Huệ, Đại Lộc, niên khóa 2003–2006 theo họ và tên.";
+  data={"@context":"https://schema.org","@type":"ItemList",itemListElement:sortNames(list,"name").map((r,i)=>({"@type":"ListItem",position:i+1,url:profileURL(r.id),name:r.name}))};
+ }
+ document.title=title;
+ for(const [attr,value] of Object.entries({"name=robots":indexable?"index,follow":"noindex,follow","name=description":description,"property=og:title":title,"property=og:description":description,"property=og:url":url,"property=og:type":allowed?"profile":"website"})){
+  const [k,v]=attr.split("=");document.querySelector('meta['+k+'="'+v+'"]').content=value;
+ }
+ document.querySelector('link[rel="canonical"]')?.remove();
+ if(indexable){const canonical=node("link");canonical.rel="canonical";canonical.href=url;document.head.append(canonical)}
+ $("page-schema")?.remove();
+ if(data){const ld=node("script");ld.id="page-schema";ld.type="application/ld+json";ld.textContent=JSON.stringify(data).replaceAll("<","\\u003c");document.head.append(ld)}
+}
+
+async function teacherPortrait(t){
+ const portrait=node("button","faculty-photo");
+ portrait.type="button";portrait.setAttribute("aria-label","Xem ảnh lớn · "+t.name);
+ const frame=await mediaFrame(t.image_path,t.name,"faculty-source"),img=frame.querySelector("img");
+ if(!img)return node("div","faculty-photo faculty-initial",t.name.trim().split(/\s+/).at(-1).slice(0,1));
+ portrait.append(img,node("span","faculty-zoom","Xem lớn ↗"));
+ portrait.onclick=()=>{
+  const dialog=node("dialog","faculty-dialog"),copy=img.cloneNode(true);
+  dialog.setAttribute("aria-label",t.name);
+  const close=node("button","quiet","Đóng ×");close.type="button";close.onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  dialog.onclose=()=>dialog.remove();
+  dialog.append(close,copy,node("strong","",t.name),node("small","",[t.role_label,t.years_text].filter(Boolean).join(" · ")));
+  document.body.append(dialog);dialog.showModal();
+ };
+ return portrait;
+}
