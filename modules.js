@@ -252,7 +252,7 @@ async function openCommunity(key){
  if(ep!==communityEpoch||g!==generation||$("communityHome").hidden||$("publicHome").hidden)return;
  root.replaceChildren();
  if(result.status==="hidden"){root.append(node("p","community-muted","Chuyên mục chưa được mở."));return;}
- if(result.status==="login"){root.append(node("p","community-muted","Chuyên mục dành cho thành viên lớp 12A5."),communityButton("Đăng nhập để xem",()=>goPortal()));return;}
+ if(result.status==="login"){root.append(node("p","community-muted","Chuyên mục dành cho thành viên lớp 12A5."),communityButton("Vào lớp để xem",()=>goPortal()));return;}
  if(result.status!=="ok")throw Error("Chuyên mục không khả dụng");
  const data=result.data;
  if(key==="members"){
@@ -270,7 +270,7 @@ async function openCommunity(key){
  }else if(key==="events"){
   const grid=node("div","community-grid");root.append(grid);
   for(const e of data){const card=node("article","community-card");card.append(node("h2","",e.title),node("small","",dateVN(e.starts_at)),node("p","",e.description||""));const program=node("div");card.append(communityButton("Xem chương trình",async()=>{const rows=await fetchRows("ap_event_program","time_label,title,description",q=>q.eq("event_id",e.id).eq("archived",false).order("sort_order"));program.replaceChildren(...rows.map(r=>{const d=node("p");d.append(node("small","",r.time_label||""),node("strong","",r.title),node("p","",r.description||""));return d;}));if(!rows.length)program.append(node("p","community-muted","Chưa có chương trình."));}),program);
-  if(e.status==="open"&&new Date(e.starts_at)>new Date()){if(me?.member_id)card.append(communityButton("Đăng ký / cập nhật tham dự",()=>modal("Xác nhận tham dự",[selectField("status","Tham dự",[["yes","Có"],["maybe","Có thể"],["no","Không"]]),numberField("guests","Số khách",0,6),textarea("note","Ghi chú",false,1000)],{status:"yes",guests:0},async o=>{if(o.status==="no")o.guests=0;const old=requireResult(await db.from("ap_rsvps").select("status").eq("event_id",e.id).eq("member_id",me.member_id).maybeSingle());const q=old?db.from("ap_rsvps").update(o).eq("event_id",e.id).eq("member_id",me.member_id):db.from("ap_rsvps").insert({...o,event_id:e.id,member_id:me.member_id});requireResult(await q.select("event_id").single());say("Đã lưu xác nhận tham dự.");})));else card.append(communityButton("Đăng nhập để đăng ký",()=>goPortal()));}else card.append(node("p","community-muted","Sự kiện đã kết thúc hoặc chưa mở đăng ký."));grid.append(card);}
+  if(e.status==="open"&&new Date(e.starts_at)>new Date()){if(me?.member_id)card.append(communityButton("Đăng ký / cập nhật tham dự",()=>modal("Xác nhận tham dự",[selectField("status","Tham dự",[["yes","Có"],["maybe","Có thể"],["no","Không"]]),numberField("guests","Số khách",0,6),textarea("note","Ghi chú",false,1000)],{status:"yes",guests:0},async o=>{if(o.status==="no")o.guests=0;const old=requireResult(await db.from("ap_rsvps").select("status").eq("event_id",e.id).eq("member_id",me.member_id).maybeSingle());const q=old?db.from("ap_rsvps").update(o).eq("event_id",e.id).eq("member_id",me.member_id):db.from("ap_rsvps").insert({...o,event_id:e.id,member_id:me.member_id});requireResult(await q.select("event_id").single());say("Đã lưu xác nhận tham dự.");})));else card.append(communityButton("Vào lớp để đăng ký",()=>goPortal()));}else card.append(node("p","community-muted","Sự kiện đã kết thúc hoặc chưa mở đăng ký."));grid.append(card);}
   if(!data.length)grid.append(node("p","community-muted","Chưa có sự kiện được phép hiển thị."));
  }else if(key==="media"){
   const panel=node("article","community-media"),img=node("img");img.src="assets/class-2006.jpg";img.alt="Ảnh tập thể lớp 12A5 năm 2006";const content=node("div");content.append(node("h2","","Hành trình 20 năm"),node("p","community-content-text",data.content||"Một nơi lưu giữ những khoảnh khắc của lớp 12A5."));
@@ -291,8 +291,8 @@ async function renderWebAdmin(root,id){
 
 async function openPublic(){
  const key=communityKey();if(key)return openCommunity(key);communityEpoch++;$("communityContent").replaceChildren();classSEO();$("communityHome").hidden=true;setHomeStyle(document.documentElement.dataset.themePreset||document.documentElement.dataset.homeStyle,false);v1Chrome(false);v1AuthChrome();v1LoadHome().then(()=>v1RenderHome()).catch(()=>{});
- const g=generation,ep=++publicEpoch;show("portal",false);show("login",false);show("blocked",false);show("publicHome",true);$("publicPortalButton").textContent=session&&!me?"Trạng thái tài khoản":session?(me?.role==="admin"?"AdminCP ↗":"Cổng thành viên ↗"):"Đăng nhập ↗";
- ybReset();$("ybLogout").hidden=!session;$("filmLogout").hidden=!session; $("yb-enter").textContent=session&&!me?"Trạng thái tài khoản":session?(me?.role==="admin"?"AdminCP":"Cổng thành viên"):"Đăng nhập";
+ const g=generation,ep=++publicEpoch;show("portal",false);show("login",false);show("blocked",false);show("publicHome",true);$("publicPortalButton").textContent=session&&!me?"Trạng thái tài khoản":session?(me?.role==="admin"?"AdminCP ↗":"Cổng thành viên ↗"):"Vào lớp ↗";
+ ybReset();$("ybLogout").hidden=!session;$("filmLogout").hidden=!session; $("yb-enter").textContent=session&&!me?"Trạng thái tài khoản":session?(me?.role==="admin"?"AdminCP":"Cổng thành viên"):"Vào lớp";
  if(!db){for(const key of ["publicTeachers","publicEvents","publicAlbums"])placeholder($(key),"Bản xem trước · Sau khi kết nối Supabase, nội dung công khai sẽ hiển thị ở đây.");return;}
  try{
  const [settings,teachers,eventRows,albums,eventAccess]=await Promise.all([
@@ -307,7 +307,7 @@ async function openPublic(){
  renderOriginalYearbook(teachers,events,albums,values,g,ep).catch(()=>{});
  $("publicTitle").textContent=values.title;$("publicIntro").textContent=values.intro;$("publicContact").textContent=values.contact;$("publicFaq").textContent=values.faq;v1ApplyConfig();
  for(const [key,rows,kind] of [["publicTeachers",teachers,"teachers"],["publicEvents",events,"events"],["publicAlbums",albums,"albums"]]){
-  const target=$(key);target.replaceChildren();if(!rows.length){const empty=node("div","memory-empty");empty.append(node("strong","",({teachers:"Những người đã dìu dắt chúng ta",events:"Gặp nhau để kể tiếp những câu chuyện",albums:"Kỷ niệm của riêng chúng ta"})[kind]),node("p","","Nội dung chưa được công khai."),button("Đăng nhập để xem",goPortal,"memory-text-btn"));target.append(empty);continue;}
+  const target=$(key);target.replaceChildren();if(!rows.length){const empty=node("div","memory-empty");empty.append(node("strong","",({teachers:"Những người đã dìu dắt chúng ta",events:"Gặp nhau để kể tiếp những câu chuyện",albums:"Kỷ niệm của riêng chúng ta"})[kind]),node("p","","Nội dung chưa được công khai."),button("Vào lớp để xem",goPortal,"memory-text-btn"));target.append(empty);continue;}
   for(const r of rows){const card=node("article","memory-card");card.append(node("h3","",resources[kind].name(r)),node("p","",resources[kind].detail(r)));
    if(kind==="teachers"&&r.image_path?.startsWith("storage:")){const picture=await mediaFrame(r.image_path,r.name);if(ep!==publicEpoch||g!==generation)return;card.prepend(picture);}
    if(kind==="events"||kind==="albums"){const details=node("div","public-detail");let expanded=false;card.append(button(kind==="events"?"Xem chương trình →":"Mở album →",async()=>{expanded=!expanded;details.hidden=!expanded;if(expanded){if(kind==="events")await eventDetail(r,true,details);else await albumDetail(r,true,details);}},"memory-text-btn"),details);}
@@ -322,6 +322,7 @@ async function renderModule(page,id=pageRequest){
   if(page.startsWith("v1"))await v1Admin(page,root,id);
   if(page==="funds")await f11Funds(root,()=>current(id),true);
   if(page==="messages")await renderMessages(root,id);
+  if(page==="traffic")await renderTraffic13(root,id);
   if(page==="settings")await renderSettings(root,id);
   if(page==="reconcile")await renderReconcile(root,id);
   if(page==="audit")await renderAudit(root,id);
@@ -412,7 +413,7 @@ function setHomeStyle(style,persist=true){
 function navigatePublicURL(url,{replace=false,historyChange=true,scroll=true}={}){
  portalIntent=false;homeTargetPage=null;pageRequest++;publicEpoch++;communityEpoch++;
  if(historyChange){if(replace)history.replaceState(null,"",url);else history.pushState(null,"",url);}
- const next=openPublic();if(scroll)window.scrollTo({top:0,behavior:"instant"});return next;
+ const next=openPublic();window.traffic13?.route();if(scroll)window.scrollTo({top:0,behavior:"instant"});return next;
 }
 function initModules(){
  initYearbook();
