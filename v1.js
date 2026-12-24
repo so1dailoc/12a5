@@ -75,7 +75,10 @@ async function v1RenderHome(){
  if(ep!==v1ImagesEpoch||communityKey()||$("publicHome").hidden)return;
  const groups=[[old||[],v1Config.old_label,"old"],[now||[],v1Config.new_label,"now"]].map(([rows,label,kind])=>[rows.filter(r=>r.photo_path),label,kind]).filter(([rows])=>rows.length);
  if(groups.length){const head=node("header","reunion-heading"),intro=node("div");intro.append(node("p","reunion-kicker","Kỷ niệm 20 năm · 12.07.2026"),node("h2","",v1Config.reunion_title));head.append(intro,node("p","",v1Config.reunion_intro));const grid=node("div","reunion-compare");box.append(head,grid);box.hidden=false;for(const [rows,label,kind] of groups)grid.append(v1Slide(rows,label,kind));}
- if(media?.status==="ok"&&moments){const rows=(high.length?high:v1Config.moments_auto===false?[]:now).filter(r=>r.photo_path);const chosen=high.length?rows.slice(0,4):rows.length>4?rows.filter((_,i)=>i!==1).slice(0,4):rows.slice(0,4);if(chosen.length){const head=node("div","reunion-divider");head.append(node("h3","","Những khoảnh khắc ngày trở về"),node("span","","Chạm vào ảnh để xem lớn"));const grid=node("div","reunion-grid");chosen.forEach((r,i)=>{const fig=node("figure","reunion-card"),b=node("button","reunion-image"),img=node("img");b.type="button";b.append(img);b.onclick=()=>v1OpenImage(chosen,i);const caption=node("figcaption"),t=node("span");t.append(node("strong","",r.title),node("small","",r.body||""));caption.append(t);fig.append(b,caption);grid.append(fig);queueMicrotask(()=>v1Photo(img,r));});const footer=node("div","reunion-end");footer.append(v1Link("media","Xem album đầy đủ & phim hội khóa →"));moments.append(head,grid,footer);moments.hidden=false;}}
+ if(media?.status==="ok"&&moments){const rows=(high.length?high:v1Config.moments_auto===false?[]:now).filter(r=>r.photo_path);const chosen=high.length?rows.slice(0,4):rows.length>4?rows.filter((_,i)=>i!==1).slice(0,4):rows.slice(0,4);if(chosen.length){const head=node("div","reunion-divider");head.append(node("h3","","Những khoảnh khắc ngày trở về"),node("span","","Chạm vào ảnh để xem lớn"));const grid=node("div","reunion-grid");chosen.forEach((r,i)=>{const fig=node("figure","reunion-card"),b=node("button","reunion-image"),img=node("img");b.type="button";b.append(img);b.onclick=()=>v1OpenImage(chosen,i);const caption=node("figcaption"),t=node("span");t.append(node("strong","",r.title),node("small","",r.body||""));caption.append(t);fig.append(b,caption);grid.append(fig);queueMicrotask(()=>v1Photo(img,r));});const footer=node("div","reunion-end");footer.append(v1Link("media","Xem album đầy đủ & phim hội khóa →"));moments.append(head,grid,footer);moments.hidden=false;}
+ const movie=recapPanel(media.data?.recap_url);
+ if(movie){moments.append(movie);moments.hidden=false;}
+ }
  }catch(e){if(ep===v1ImagesEpoch&&!communityKey()) {box.hidden=false;box.append(node("p","reunion-load-status","Chưa tải được ảnh kỷ niệm."),button("Thử lại",v1RenderHome));}}
 }
 function v1Slide(rows,label,kind){
@@ -259,17 +262,30 @@ function drivePreview(raw){
   return preview.href;
  }catch{return null}
 }
+const CLASS_RECAP="https://drive.google.com/file/d/1mfc9bBs8sXWJWXr6xYDL1GFKpEWKyIQB/view?usp=sharing";
 function recapPanel(raw){
+ raw=raw?.trim()||CLASS_RECAP;
  const src=drivePreview(raw);if(!src)return null;
- const panel=node("section","recap12"),actions=node("div","v102-media-actions"),screen=node("div");
- const play=button("▶ Phát phim recap",()=>{
-  if(screen.firstChild){screen.replaceChildren();play.textContent="▶ Phát phim recap";play.setAttribute("aria-expanded","false");return}
-  const frame=node("iframe");frame.title="Phim recap hội khóa 20 năm 12A5";
+ const original=src.split("?")[0]===drivePreview(CLASS_RECAP);
+ const title=original?"Chỉ cần trở về…":"Phim hội khóa 12A5";
+ const panel=node("section","recap12"),screen=node("div","cinema-screen"),actions=node("div","cinema-actions");
+ const cover=node("button","cinema-cover"),img=node("img");
+ cover.type="button";cover.setAttribute("aria-label","Phát phim recap · "+title);
+ img.alt="";img.loading="lazy";img.src="assets/class-2006.jpg";
+ cover.append(img,node("span","cinema-play","▶"));
+ if(original)cover.append(node("span","cinema-time","07:05"));
+ const close=node("button","cinema-close","Đóng trình phát");
+ close.type="button";close.hidden=true;
+ cover.onclick=()=>{
+  const frame=node("iframe");frame.title=title;
   frame.allowFullscreen=true;frame.allow="fullscreen; picture-in-picture";frame.src=src;
-  screen.append(frame);play.textContent="Đóng trình phát";play.setAttribute("aria-expanded","true");
- },"primary");
- play.setAttribute("aria-expanded","false");
- actions.append(play,link(raw,"Mở trên Google Drive ↗"));
- panel.append(node("h2","","Phim hội khóa 20 năm"),actions,screen);
+  screen.replaceChildren(frame);close.hidden=false;frame.focus();
+ };
+ close.onclick=()=>{screen.replaceChildren(cover);close.hidden=true;cover.focus()};
+ screen.append(cover);
+ actions.append(close,link(raw,"Mở trên Google Drive ↗"));
+ panel.append(node("p","cinema-label","12A5   /   PHIM HỘI KHÓA"),node("h2","",title));
+ if(original)panel.append(node("p","cinema-copy","Có những năm tháng, chỉ cần nhìn lại là thấy mình trẻ hơn."));
+ panel.append(screen,actions);
  return panel;
 }
