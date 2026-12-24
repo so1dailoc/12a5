@@ -114,3 +114,10 @@ html[data-theme=dark] #portal .f11-out{color:#ffbe88}
  .print12 :is(th,td){text-align:left;padding:5px;border:1px solid #aaa;overflow-wrap:anywhere}
  .print12 tr{break-inside:avoid}
 }
+
+.f11-entry .f11-entry-top .fund-payer{font:700 1.13rem/1.45 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:-.015em;color:inherit}
+.f11-entry .f11-entry-top{align-items:baseline}
+#communityContent .recap12{padding:clamp(14px,3vw,28px);border:1px solid #789a923d;border-radius:12px;background:#7298810d;min-width:0;margin-block:16px}
+#communityContent .recap12 h2{margin:0 0 14px}
+#communityContent .recap12 iframe{display:block;width:100%;max-width:100%;aspect-ratio:16/9;height:auto;border:0;background:#101c1c;margin-top:16px;border-radius:9px}
+#communityContent .recap12 .v102-media-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
