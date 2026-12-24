@@ -61,7 +61,7 @@ async function readAccount(g){
  return result||{error:{code:"NETWORK_ERROR"}};
 }
 async function refresh(s){
- beginViewLoad();const g=++generation; const same=!!s&&session?.user.id===s.user.id; const wanted=homeTargetPage||(same?currentPage:"dashboard"); session=s;clear();show("logout",!!s);$("portalFooter").textContent="12A5 Alumni Portal · V1.2";$("portalButton").hidden=false;$("linkRequestForm").hidden=true;say("");
+ beginViewLoad();const g=++generation; const same=!!s&&session?.user.id===s.user.id; const wanted=homeTargetPage||(same?currentPage:"dashboard"); session=s;clear();show("logout",!!s);$("portalFooter").textContent="Lớp 12A5 · V1.2";$("portalButton").hidden=false;$("linkRequestForm").hidden=true;say("");
  if(!s){$("googleLogin").hidden=false;if(typeof seasonRecovery!=="undefined"){seasonRecovery=false;for(const id of ["loginForm","signupToggle","forgotToggle","resendToggle"])$(id).hidden=false;$("recoveryForm").hidden=true;}portalIntent=false;currentPage="dashboard";$("portalButton").textContent="Đăng nhập";await openPublic();return;}
  const {data,error,stale}=await readAccount(g);if(stale||g!==generation)return;
  if(error||!data){
@@ -165,7 +165,7 @@ async function loadDirectory(id=pageRequest,page=currentPage){
  try{const r=await db.from(cfg.table).select(cfg.cols).order(cfg.sort).limit(1000);
  if(id!==pageRequest||g!==generation||page!==currentPage)return;
  if(r.error){placeholder($("directoryRows"),"Không tải được dữ liệu.");return;}
- directoryData=r.data;if(page==="members"||page==="teachers")directoryData.sort((a,b)=>AP_LOCALE.byGivenName(cfg.name(a),cfg.name(b)));$("directoryNote").textContent=directoryData.length+" mục"+(directoryData.length===1000?" (tối đa 1000 mục)":"")+" · "+((page==="members"||page==="teachers")?"sắp xếp theo tên":"dữ liệu theo quyền");renderDirectory();
+ directoryData=r.data;if(page==="teachers")directoryData.sort(compareSchoolYears);else if(page==="members")directoryData.sort((a,b)=>AP_LOCALE.byGivenName(cfg.name(a),cfg.name(b)));$("directoryNote").textContent=directoryData.length+" mục"+(directoryData.length===1000?" (tối đa 1000 mục)":"")+" · "+((page==="members"||page==="teachers")?"sắp xếp theo tên":"dữ liệu theo quyền");renderDirectory();
  }catch{if(id===pageRequest&&g===generation)placeholder($("directoryRows"),"Không tải được dữ liệu.");}
 }
 async function init(){
