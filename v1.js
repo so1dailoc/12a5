@@ -1,12 +1,12 @@
 "use strict";
 // V1 extension; no service keys; every remote read/write checked by database policy.
-const V1_MENU={members:"Bạn bè", media:"Ảnh & phim",teachers:"Thầy cô",events:"Hội khóa",funds:"Quỹ lớp",messages:"Lưu bút",memories:"Bức tường ký ức",timeline:"Dòng thời gian",birthdays:"Sinh nhật",letters:"Hộp thư 2036",contact:"Liên hệ",faq:"Câu hỏi"};
+const V1_MENU={members:"Bạn bè", media:"Ảnh & phim",teachers:"Thầy cô",events:"Hội khóa",funds:"Quỹ lớp",messages:"Lưu bút",memories:"Bức tường ký ức",timeline:"Dòng thời gian",birthdays:"Sinh nhật",letters:"Hộp thư 2036",contact:"Liên hệ ban liên lạc",faq:"Câu hỏi"};
 const V1_KIND={old:"Ngày ấy",now:"Bây giờ",memory:"Bức tường ký ức",timeline:"Dòng thời gian",tribute:"Tri ân thầy cô",video:"Rạp chiếu phim",highlight:"Những khoảnh khắc ngày trở về"};
-const V1_DEFAULT={yearbook_title:"Hai mươi năm gặp lại.",film_title:"Hai mươi năm, một trời kỷ niệm.",intro:"Nơi lưu giữ những kỷ niệm dưới mái trường Huỳnh Ngọc Huệ.",reunion_title:"Ngày ấy – Bây giờ.",reunion_intro:"Hai mươi năm đi qua, mái trường vẫn đó.",old_label:"2006 · Ngày ấy",new_label:"2026 · Bây giờ",slide_seconds:5,slide_effect:"fade",reunion_visibility:"members",footer_text:"THPT Huỳnh Ngọc Huệ · Khóa 2003–2006",next_date:"2036-07-12",countdown_on:false,menu_keys:Object.keys(V1_MENU),accent:"classic"};
+const V1_DEFAULT={yearbook_title:"12A5, lớp mình.",film_title:"12A5, lớp mình.",intro:"Từ những ngày chung bàn ở Huỳnh Ngọc Huệ đến hôm nay, vẫn có một nơi để gọi nhau bằng cái tên hồi đi học.",reunion_title:"Ngày ấy – Bây giờ.",reunion_intro:"Hai mươi năm đi qua, mái trường vẫn đó.",old_label:"2006 · Ngày ấy",new_label:"2026 · Bây giờ",slide_seconds:5,slide_effect:"fade",reunion_visibility:"members",footer_text:"THPT Huỳnh Ngọc Huệ · Khóa 2003–2006",next_date:"2036-07-12",countdown_on:false,menu_keys:Object.keys(V1_MENU),accent:"classic"};
 let v1Config={...V1_DEFAULT},v1SlidesTimer=[],v1GalleryEpoch=0,v1ImagesEpoch=0,v1Ready=false,v1ViewerRows=[],v1ViewerIndex=0;
 function v1Link(key,label=V1_MENU[key]){const a=node("a","",label);a.href="?view="+key;a.dataset.community=key;return a;}
 function v1Chrome(sub){
- document.querySelector('meta[name="robots"]').content=sub||new URLSearchParams(location.search).has("preview")?"noindex,follow":"index,follow";
+
  const year=document.documentElement.dataset.homeStyle!=="film", active=$(year?"yearbookHome":"filmHome"),other=$(year?"filmHome":"yearbookHome"),community=$("communityHome");
  active.hidden=false;other.hidden=true;$("yb-main").hidden=$("filmMain").hidden=sub;
  if(sub){const footer=active.querySelector("footer");footer.before(community);community.hidden=false;}else{community.hidden=true;$("publicHome").append(community);}
@@ -29,7 +29,7 @@ function v1ApplyConfig(){
 async function v1LoadHome(){
  const ep=++v1GalleryEpoch;
  if(!db){v1ApplyConfig();return;}
- try{const r=requireResult(await db.from("ap_v1_home").select("*").eq("id",1).single());if(ep!==v1GalleryEpoch)return;v1Ready=true;v1Config={...V1_DEFAULT,...SEASON_DEFAULT,...r};v1ApplyConfig();}
+ try{const r=requireResult(await db.from("ap_v1_home").select("*").eq("id",1).single());if(ep!==v1GalleryEpoch)return;v1Ready=true;v1Config={...V1_DEFAULT,...SEASON_DEFAULT,...r};for(const [key,old] of Object.entries({yearbook_title:"Hai mươi năm gặp lại.",film_title:"Hai mươi năm, một trời kỷ niệm.",intro:"Nơi lưu giữ những kỷ niệm dưới mái trường Huỳnh Ngọc Huệ."})){if(String(v1Config[key]).replace(/\s+/g," ").trim()===old)v1Config[key]=V1_DEFAULT[key];}v1ApplyConfig();}
  catch{if(ep===v1GalleryEpoch){v1Ready=false;v1ApplyConfig();}}
 }
 function v1Countdown(){
@@ -62,7 +62,7 @@ async function v1Preload(path,force=false){
  try{return await promise;}catch(e){if(imageTickets.get(path)?.promise===promise)imageTickets.delete(path);if(!force&&epoch===generation)return v1Preload(path,true);throw e;}
 }
 async function v1Photo(img,item){const g=generation;img.alt="";img.classList.add("v101-wait");try{const url=await v1Preload(item.photo_path);if(g===generation&&img.isConnected){img.src=url;img.alt=item.title;img.classList.remove("v101-wait");}}catch{if(g===generation&&img.isConnected){img.classList.remove("v101-wait");img.classList.add("v101-failed");img.alt="Ảnh không khả dụng";}}}
-function v1ClearProtected(){imageTickets.clear();v1GalleryEpoch++;v1StopSlides();for(const x of document.querySelectorAll(".v1-reunion,.v101-moments")){x.hidden=true;x.replaceChildren();}const c=$("communityContent");if(c)c.replaceChildren();}
+function v1ClearProtected(){document.querySelector(".faculty-dialog")?.close();imageTickets.clear();v1GalleryEpoch++;v1StopSlides();for(const x of document.querySelectorAll(".v1-reunion,.v101-moments")){x.hidden=true;x.replaceChildren();}const c=$("communityContent");if(c)c.replaceChildren();}
 function v1StopSlides(){for(const t of v1SlidesTimer)clearInterval(t);v1SlidesTimer=[];v1ImagesEpoch++;}
 async function v1RenderHome(){
  v1StopSlides();const ep=v1ImagesEpoch;
@@ -138,8 +138,8 @@ async function v1Community(key,root,ep,g){
  if(key==="members"||key==="profile"){
  const slug=new URLSearchParams(location.search).get("id");if(key==="profile"&&!/^[0-9a-f-]{36}$/i.test(slug||"")){root.replaceChildren(node("p","","Hồ sơ không hợp lệ."));return true;}
  const rows=await v1Rpc("ap_v1_people",{p_slug:key==="profile"?slug:null});if(!alive())return true;root.replaceChildren();
- if(key==="profile"){const m=rows[0];if(!m){root.append(node("p","","Hồ sơ chưa được phép hiển thị."));return true;}document.title=m.name+" · Kỷ yếu 12A5";document.querySelector('meta[name="robots"]').content=m.public_index?"index,follow":"noindex,follow";const card=node("article","community-card");card.append(node("h2","",m.name),node("p","",m.class),node("p","",m.occupation||""),node("p","",m.city||""),node("p","",m.story||""));const grid=node("div","v1-slide-grid");for(const [path,title] of [[m.old_photo,"Ngày ấy"],[m.now_photo,"Bây giờ"]])if(path)grid.append(v1ItemCard({photo_path:path,title}));root.append(card,grid);return true;}
- if(rows.some(r=>r.public_index))document.querySelector('meta[name="robots"]').content="index,follow";const search=node("input","community-search");search.type="search";search.autocomplete="off";search.placeholder="Tìm kiếm tên không dấu";const grid=node("div","community-grid"),count=node("p","community-muted");
+ if(key==="profile"){const m=rows[0];if(!m){root.append(node("p","","Hồ sơ chưa được phép hiển thị."));return true;}classSEO("profile",m);$("communityTitle").textContent=m.name;const card=node("article","community-card");card.append(node("h2","","Lớp 12A5 · THPT Huỳnh Ngọc Huệ"),node("p","",m.class),node("p","",m.occupation||""),node("p","",m.city||""),node("p","",m.story||""));const grid=node("div","v1-slide-grid");for(const [path,title] of [[m.old_photo,"Ngày ấy"],[m.now_photo,"Bây giờ"]])if(path)grid.append(v1ItemCard({photo_path:path,title}));root.append(card,grid);return true;}
+ classSEO("members",null,rows);const search=node("input","community-search");search.type="search";search.autocomplete="off";search.placeholder="Tìm kiếm tên không dấu";const grid=node("div","community-grid"),count=node("p","community-muted");
  const render=()=>{const filtered=sortNames(rows,"name").filter(m=>AP_LOCALE.matches(m.name,search.value));count.textContent=filtered.length+" thành viên";grid.replaceChildren(...filtered.map(m=>{const card=node("article","community-card v1-member"),avatar=node("div","v1-initial",m.name.split(" ").at(-1).slice(0,2).toUpperCase()),a=v1Link("profile",m.name);a.href="?view=profile&id="+encodeURIComponent(m.id);card.append(avatar,a,node("small","",m.class));if(m.now_photo){const img=node("img","v1-member-photo");img.alt=m.name;avatar.replaceWith(img);queueMicrotask(()=>v1Photo(img,{photo_path:m.now_photo}));}return card;}));};search.oninput=render;root.append(search,count,grid);render();return true;
  }
  if(key==="messages"){
@@ -147,7 +147,7 @@ async function v1Community(key,root,ep,g){
  }
  if(["memories","timeline","teachers"].includes(key)){
  const kind={memories:"memory",timeline:"timeline",teachers:"tribute"}[key],rows=await v1Rpc("ap_v1_items_read",{p_kind:kind});if(!alive())return true;root.replaceChildren();
- if(key==="teachers"){const teachers=await fetchRows("ap_teachers","id,name,role_label,years_text,image_path,visibility",q=>q.in("visibility",me?.member_id?["public","members"]:["public"]).limit(100));if(!alive())return true;const grid=node("div","community-grid");for(const t of teachers.sort(compareSchoolYears)){const card=node("article","community-card");card.append(await mediaFrame(t.image_path,t.name),node("h3","",t.name),node("p","",t.role_label||""),node("small","",t.years_text||""));grid.append(card);}root.append(grid,node("h2","","Lời tri ân"));}
+ if(key==="teachers"){const teachers=await fetchRows("ap_teachers","id,name,role_label,years_text,image_path,visibility",q=>q.in("visibility",me?.member_id?["public","members"]:["public"]).limit(100));if(!alive())return true;const grid=node("div","community-grid faculty-grid");for(const t of teachers.sort(compareSchoolYears)){const card=node("article","community-card faculty-card");card.append(await teacherPortrait(t),node("h3","",t.name),node("p","",t.role_label||""),node("small","",t.years_text||""));grid.append(card);}if(!alive())return true;root.append(grid,node("h2","","Lời tri ân"));}
  if(me?.member_id&&kind!=="timeline")root.append(communityButton("Gửi bài",()=>v1SubmitItem(kind)));const grid=node("div","community-grid");grid.append(...rows.map(r=>v1ItemCard(r,kind!=="timeline")));root.append(grid);if(!rows.length)root.append(node("p","community-muted","Chưa có bài được phép hiển thị."));return true;
  }
  if(key==="birthdays"){
