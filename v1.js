@@ -147,7 +147,7 @@ async function v1Community(key,root,ep,g){
  }
  if(["memories","timeline","teachers"].includes(key)){
  const kind={memories:"memory",timeline:"timeline",teachers:"tribute"}[key],rows=await v1Rpc("ap_v1_items_read",{p_kind:kind});if(!alive())return true;root.replaceChildren();
- if(key==="teachers"){const teachers=await fetchRows("ap_teachers","id,name,role_label,years_text,image_path,visibility",q=>q.in("visibility",me?.member_id?["public","members"]:["public"]).limit(100));if(!alive())return true;const grid=node("div","community-grid");for(const t of sortNames(teachers,"name")){const card=node("article","community-card");card.append(await mediaFrame(t.image_path,t.name),node("h3","",t.name),node("p","",t.role_label||""),node("small","",t.years_text||""));grid.append(card);}root.append(grid,node("h2","","Lời tri ân"));}
+ if(key==="teachers"){const teachers=await fetchRows("ap_teachers","id,name,role_label,years_text,image_path,visibility",q=>q.in("visibility",me?.member_id?["public","members"]:["public"]).limit(100));if(!alive())return true;const grid=node("div","community-grid");for(const t of teachers.sort(compareSchoolYears)){const card=node("article","community-card");card.append(await mediaFrame(t.image_path,t.name),node("h3","",t.name),node("p","",t.role_label||""),node("small","",t.years_text||""));grid.append(card);}root.append(grid,node("h2","","Lời tri ân"));}
  if(me?.member_id&&kind!=="timeline")root.append(communityButton("Gửi bài",()=>v1SubmitItem(kind)));const grid=node("div","community-grid");grid.append(...rows.map(r=>v1ItemCard(r,kind!=="timeline")));root.append(grid);if(!rows.length)root.append(node("p","community-muted","Chưa có bài được phép hiển thị."));return true;
  }
  if(key==="birthdays"){
@@ -162,10 +162,11 @@ async function v1Community(key,root,ep,g){
  if(key==="media"){
  const res=await v1Rpc("ap_web_section",{p_key:"media"});if(!alive())return true;root.replaceChildren();if(res.status!=="ok"){root.append(node("p","","Chuyên mục chưa được mở hoặc chỉ dành cho thành viên."));if(res.status==="login")root.append(communityButton("Đăng nhập",goPortal));return true;}
  const [videos,albums]=await Promise.all([v1Rpc("ap_v1_items_read",{p_kind:"video"}),fetchRows("ap_albums","id,title,external_url,visibility",q=>q.in("visibility",res.visibility==="public"?["public"]:["public","members"]).limit(100))]);if(!alive())return true;
- const actions=node("div","v102-media-actions");for(const [url,label] of [[res.data.external_url,"Mở album Google Photos ↗"],[res.data.recap_url,"▶ Xem phim recap"]]){const a=link(url,label);if(a)actions.append(a);}
+ const recap=recapPanel(res.data.recap_url);
+ const actions=node("div","v102-media-actions");for(const [url,label] of [[res.data.external_url,"Mở album Google Photos ↗"],[recap?null:res.data.recap_url,"▶ Xem phim recap"]]){const a=link(url,label);if(a)actions.append(a);}
  // Dedicated sections; album contents are never nested inside a cramped grid card.
  root.replaceChildren();root.classList.add("v102-media-page");
- const intro=node("header","v102-media-intro");intro.append(node("p","",res.data.content||"Ảnh và phim ngày trở về."),actions);root.append(intro);
+ const intro=node("header","v102-media-intro");intro.append(node("p","",res.data.content||"Ảnh và phim ngày trở về."),actions);root.append(intro);if(recap)root.append(recap);
  const gallery=node("section","v102-media-section");gallery.append(node("h2","","Album ảnh"));
  if(albums.length){
   const controls=node("div","v102-album-controls"),label=node("label","","Chọn album"),select=node("select");select.setAttribute("aria-label","Chọn album ảnh");
@@ -175,7 +176,7 @@ async function v1Community(key,root,ep,g){
   select.addEventListener("change",()=>open(select.value));root.append(gallery);void open(select.value);
  }else{gallery.append(node("p","community-muted","Chưa có album ảnh."));root.append(gallery);}
  if(!alive())return true;
- const films=node("section","v102-media-section");films.append(node("h2","","Rạp chiếu phim"));if(videos.length){const grid=node("div","v102-film-grid");grid.append(...videos.map(r=>v1ItemCard(r)));films.append(grid);}else films.append(node("p","community-muted","Chưa có phim trong chuyên mục."));root.append(films);return true;
+ const films=node("section","v102-media-section");films.append(node("h2","","Rạp chiếu phim"));if(videos.length){const grid=node("div","v102-film-grid");grid.append(...videos.map(r=>v1ItemCard(r)));films.append(grid);}else films.append(node("p","community-muted","Chưa có phim trong chuyên mục."));if(videos.length||!recap)root.append(films);return true;
  }
  return false;
 }
@@ -239,4 +240,36 @@ function v1ExportExcel(ledger,names,summary,fund,from,to){
  if(ledger.length>=1000)throw Error("Giới hạn 1000 dòng. Chọn kỳ ngắn hơn để xuất đủ.");
  const rows=[["Báo cáo quỹ",fund.name],["Từ ngày",from,"Đến ngày",to],["Đầu kỳ","Thu","Chi","Cuối kỳ"],[...["opening","total_in","total_out","closing"].map(k=>summary?Number(summary[k]):"")],[],["Ngày","Loại","Số tiền","Thành viên","Nội dung","Bút toán đảo"],...ledger.map(r=>[r.occurred_on,r.direction==="in"?"Thu":"Chi",Number(r.amount),names.get(r.member_id)||"",r.description,r.reversal_of||""])];
  const url=URL.createObjectURL(v1Workbook(rows)),a=node("a");a.href=url;a.download="12A5-quy-"+from+"-"+to+".xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+
+function compareSchoolYears(a,b){
+ const start=t=>Number(String(t.years_text||"").match(/(?:19|20)\d{2}/)?.[0]||9999);
+ return start(a)-start(b)||String(a.name||"").localeCompare(String(b.name||""),"vi");
+}
+function drivePreview(raw){
+ try{
+  const u=new URL(raw);
+  if(u.origin!=="https://drive.google.com"||u.username||u.password)return null;
+  const id=u.pathname.match(/^\/file\/(?:u\/\d+\/)?d\/([\w-]+)(?:\/|$)/)?.[1]||
+   (/^\/(?:open|uc)\/?$/.test(u.pathname)&&u.searchParams.get("id"));
+  if(!id||!/^[-\w]{10,200}$/.test(id))return null;
+  const preview=new URL("https://drive.google.com/file/d/"+id+"/preview");
+  const key=u.searchParams.get("resourcekey");
+  if(key)preview.searchParams.set("resourcekey",key);
+  return preview.href;
+ }catch{return null}
+}
+function recapPanel(raw){
+ const src=drivePreview(raw);if(!src)return null;
+ const panel=node("section","recap12"),actions=node("div","v102-media-actions"),screen=node("div");
+ const play=button("▶ Phát phim recap",()=>{
+  if(screen.firstChild){screen.replaceChildren();play.textContent="▶ Phát phim recap";play.setAttribute("aria-expanded","false");return}
+  const frame=node("iframe");frame.title="Phim recap hội khóa 20 năm 12A5";
+  frame.allowFullscreen=true;frame.allow="fullscreen; picture-in-picture";frame.src=src;
+  screen.append(frame);play.textContent="Đóng trình phát";play.setAttribute("aria-expanded","true");
+ },"primary");
+ play.setAttribute("aria-expanded","false");
+ actions.append(play,link(raw,"Mở trên Google Drive ↗"));
+ panel.append(node("h2","","Phim hội khóa 20 năm"),actions,screen);
+ return panel;
 }
