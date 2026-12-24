@@ -13,7 +13,7 @@ function v1Chrome(sub){
 }
 function v1AuthChrome(){
 
-const label=session&&!me?"Trạng thái tài khoản":me?(me.role==="admin"?"AdminCP":"Tài khoản"):"Đăng nhập";$("yb-enter").textContent=$("publicPortalButton").textContent=label;$("ybLogout").hidden=$("filmLogout").hidden=!session;}
+const label=session&&!me?"Trạng thái tài khoản":me?(me.role==="admin"?"AdminCP":"Tài khoản"):"Vào lớp";$("yb-enter").textContent=$("publicPortalButton").textContent=label;$("ybLogout").hidden=$("filmLogout").hidden=!session;}
 function v1ApplyConfig(){
  const c=v1Config;document.documentElement.dataset.accent=c.accent;
  $("yb-hero-title").textContent=c.yearbook_title;$("publicTitle").textContent=c.film_title;$("yb-intro").textContent=$("publicIntro").textContent=c.intro;
@@ -154,16 +154,16 @@ async function v1Community(key,root,ep,g){
  if(me?.member_id&&kind!=="timeline")root.append(communityButton("Gửi bài",()=>v1SubmitItem(kind)));const grid=node("div","community-grid");grid.append(...rows.map(r=>v1ItemCard(r,kind!=="timeline")));root.append(grid);if(!rows.length)root.append(node("p","community-muted","Chưa có bài được phép hiển thị."));return true;
  }
  if(key==="birthdays"){
- if(!me?.member_id){root.replaceChildren(communityButton("Đăng nhập để xem",goPortal));return true;}
+ if(!me?.member_id){root.replaceChildren(communityButton("Vào lớp để xem",goPortal));return true;}
  const rows=await v1Rpc("ap_v1_birthdays");if(!alive())return true;root.replaceChildren();const today=todayVN().slice(5),next=rows.sort((a,b)=>{const k=x=>String(x.month).padStart(2,"0")+"-"+String(x.day).padStart(2,"0");return (k(a)<today?1:0)-(k(b)<today?1:0)||k(a).localeCompare(k(b));});for(const r of next)root.append(rowText(r.name,r.day+"/"+r.month));if(!rows.length)root.append(node("p","","Chưa có thành viên đồng ý chia sẻ ngày sinh."));return true;
  }
  if(key==="letters"){
- if(!me?.member_id){root.replaceChildren(communityButton("Đăng nhập để viết thư",goPortal));return true;}
+ if(!me?.member_id){root.replaceChildren(communityButton("Vào lớp để viết thư",goPortal));return true;}
  const rows=await v1Rpc("ap_v1_letters_read");if(!alive())return true;root.replaceChildren(node("p","","Thư chỉ tài khoản gửi được mở từ 12/07/2036; quản trị cơ sở dữ liệu vẫn có quyền truy cập kỹ thuật. Không nhập thông tin nhạy cảm."),communityButton("Viết thư cho tương lai",()=>modal("Niêm phong thư",[textField("title","Tiêu đề",true),textarea("body","Nội dung gửi chính mình",true,5000)],{},async o=>{if(!confirm("Nội dung bị khóa đến 12/07/2036. Gửi thư?"))throw Error("Đã hủy");requireResult(await db.from("ap_v1_letters").insert(o));await openCommunity(key);})));
  for(const r of rows){const c=node("article","community-card");c.append(node("h3","",r.title),node("p","",r.body||"Đã niêm phong đến 12/07/2036"),button("Hủy thư",async()=>{if(confirm("Xóa vĩnh viễn thư này?")){await v1Rpc("ap_v1_letter_delete",{p_id:r.id});await openCommunity(key);}}));root.append(c);}return true;
  }
  if(key==="media"){
- const res=await v1Rpc("ap_web_section",{p_key:"media"});if(!alive())return true;root.replaceChildren();if(res.status!=="ok"){root.append(node("p","","Chuyên mục chưa được mở hoặc chỉ dành cho thành viên."));if(res.status==="login")root.append(communityButton("Đăng nhập",goPortal));return true;}
+ const res=await v1Rpc("ap_web_section",{p_key:"media"});if(!alive())return true;root.replaceChildren();if(res.status!=="ok"){root.append(node("p","","Chuyên mục chưa được mở hoặc chỉ dành cho thành viên."));if(res.status==="login")root.append(communityButton("Vào lớp",goPortal));return true;}
  const [videos,albums]=await Promise.all([v1Rpc("ap_v1_items_read",{p_kind:"video"}),fetchRows("ap_albums","id,title,external_url,visibility",q=>q.in("visibility",res.visibility==="public"?["public"]:["public","members"]).limit(100))]);if(!alive())return true;
  const recap=recapPanel(res.data.recap_url);
  const actions=node("div","v102-media-actions");for(const [url,label] of [[res.data.external_url,"Mở album Google Photos ↗"],[recap?null:res.data.recap_url,"▶ Xem phim recap"]]){const a=link(url,label);if(a)actions.append(a);}
@@ -175,7 +175,7 @@ async function v1Community(key,root,ep,g){
   const controls=node("div","v102-album-controls"),label=node("label","","Chọn album"),select=node("select");select.setAttribute("aria-label","Chọn album ảnh");
   for(const album of albums){const o=node("option","",album.title);o.value=album.id;select.append(o);}label.append(select);controls.append(label);const detail=node("div","v102-album-detail");gallery.append(controls,detail);
   let selected=0;
-  const open=async id=>{const a=albums.find(x=>x.id===id);if(!a||!alive())return;const request=++selected;detail.replaceChildren(node("p","community-muted","Đang tải album…"));try{await albumDetail(a,true,detail,{alive:()=>alive()&&request===selected,showTitle:false});}catch{if(alive()&&request===selected)detail.replaceChildren(node("p","community-muted","Không tải được album. Hãy chọn lại album."));}};
+  const open=async id=>{const a=albums.find(x=>x.id===id);if(!a||!alive())return;const request=++selected;detail.replaceChildren(node("p","community-muted","Đang tải album…"));try{await albumDetail(a,true,detail,{alive:()=>alive()&&request===selected,showTitle:false});if(alive()&&request===selected)window.traffic13?.event("album",a.id);}catch{if(alive()&&request===selected)detail.replaceChildren(node("p","community-muted","Không tải được album. Hãy chọn lại album."));}};
   select.addEventListener("change",()=>open(select.value));root.append(gallery);void open(select.value);
  }else{gallery.append(node("p","community-muted","Chưa có album ảnh."));root.append(gallery);}
  if(!alive())return true;
@@ -285,7 +285,7 @@ function recapPanel(raw){
   if(typeof viewer.showModal!=="function"){window.open(raw,"_blank","noopener,noreferrer");return}
   const frame=node("iframe");frame.title=title;
   frame.allowFullscreen=true;frame.allow="fullscreen; picture-in-picture";frame.src=src;
-  viewer.append(frame);viewer.showModal();
+  viewer.append(frame);viewer.showModal();window.traffic13?.event("film");
  };
  close.onclick=()=>viewer.close();
  viewer.onclose=()=>{viewer.querySelector("iframe")?.remove();if(cover.isConnected)cover.focus({preventScroll:true})};
