@@ -153,12 +153,12 @@ dialog.faculty-dialog{width:min(94vw,680px);max-height:94dvh;overflow:auto;paddi
 :is(#communityContent,#publicHome) .recap12 .cinema-actions :is(a,button){color:#f7dfaf!important;background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;font:600 14px/1.5 "Be Vietnam Pro",sans-serif;cursor:pointer;padding:10px 0}
 .cinema-actions [hidden]{display:none!important}
 
-html:has(dialog.recap-viewer[open]){overflow:hidden}
-dialog.recap-viewer{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);border:none;border-radius:0;background:#060f12;color:white;overflow:hidden}
-dialog.recap-viewer::backdrop{background:#060f12}
-dialog.recap-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
-dialog.recap-viewer:not([open]){display:none}
-dialog.recap-viewer .film-bar{display:flex;align-items:center;justify-content:space-between;padding:4px 12px;background:#102c29;gap:6px}
-dialog.recap-viewer .film-bar :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:auto;margin:0;padding:0 10px;border:0;border-radius:8px;background:#244440;color:#fff!important;font:600 14px/1.35 "Be Vietnam Pro",sans-serif;text-decoration:none;cursor:pointer}
-dialog.recap-viewer iframe{display:block;position:static;width:100%;height:100%;max-width:none;max-height:none;min-height:0;min-width:0;margin:0;border:0;border-radius:0;aspect-ratio:auto;background:black}
-@media(orientation:landscape) and (max-height:500px){dialog.recap-viewer .film-bar{padding-block:0}}
+html:has(:is(#publicHome,#communityContent) dialog.recap-viewer[open]){overflow:hidden}
+:is(#publicHome,#communityContent) dialog.recap-viewer{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);border:none;border-radius:0;background:#060f12;color:white;overflow:hidden}
+:is(#publicHome,#communityContent) dialog.recap-viewer::backdrop{background:#060f12}
+:is(#publicHome,#communityContent) dialog.recap-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+:is(#publicHome,#communityContent) dialog.recap-viewer:not([open]){display:none}
+:is(#publicHome,#communityContent) dialog.recap-viewer .film-bar{display:flex;align-items:center;justify-content:space-between;padding:4px 12px;background:#102c29;gap:6px}
+:is(#publicHome,#communityContent) dialog.recap-viewer .film-bar :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:auto;margin:0;padding:0 10px;border:0;border-radius:8px;background:#244440;color:#fff!important;font:600 14px/1.35 "Be Vietnam Pro",sans-serif;text-decoration:none;cursor:pointer}
+:is(#publicHome,#communityContent) dialog.recap-viewer iframe{display:block;position:static;width:100%;height:100%;max-width:none;max-height:none;min-height:0;min-width:0;margin:0;border:0;border-radius:0;aspect-ratio:auto;background:black}
+@media(orientation:landscape) and (max-height:500px){:is(#publicHome,#communityContent) dialog.recap-viewer .film-bar{padding-block:0}}
