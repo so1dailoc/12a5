@@ -71,3 +71,15 @@ html[data-home-style=film] .mobile-sections{--menu-bg:#212321;--menu-ink:#fff1d7
 @media(max-width:1024px),(any-pointer:coarse){
  html body input:not([type=checkbox]):not([type=radio]),html body select,html body textarea,html body [contenteditable=true]{font-size:16px!important}
 }
+
+/* Keep the school and class year on two complete lines even on narrow phones. */
+#yearbookHome .header-row > .brand{flex:0 0 auto;width:max-content}
+#yearbookHome .header-row > .brand > span{white-space:nowrap;line-height:1.4}
+@media(max-width:540px){
+ #yearbookHome .header-row{display:grid;grid-template-columns:minmax(0,1fr);row-gap:6px}
+ #yearbookHome .header-row > .brand{justify-self:start}
+ #yearbookHome .header-row > .yb-controls{position:static;width:100%;margin:0;align-items:center;gap:6px}
+ #yearbookHome .yb-controls > .yb-mode{white-space:nowrap;min-height:40px;padding-inline:10px}
+ #yearbookHome .yb-controls > .v101-theme-selector{margin-left:auto;min-width:0;width:clamp(92px,30vw,140px);min-height:40px}
+ #yearbookHome .header-row > nav.v1-public-nav{grid-row:3;order:0}
+}
