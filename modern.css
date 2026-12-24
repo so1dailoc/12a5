@@ -1,0 +1,116 @@
+body:not(.public-mode){
+ --accent:#05745d;--accent2:#10615d;--ink:#102f36;--muted:#516873;--hover:#108d7013;
+ --surface:#ffffffde;--border:#1a534622;--line:var(--border);--shadow:0 6px 24px #062c2910;
+ font:14px/1.55 "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);
+ background:radial-gradient(ellipse at 14% 0%,#d0f1e9,transparent 42%),#f1f6f7;background-attachment:fixed
+}
+html[data-theme=dark] body:not(.public-mode){
+ --accent:#66e1c2;--accent2:#64abc8;--ink:#edf7f5;--muted:#a4bebf;--surface:#122534df;--border:#a8e2e526;
+ background:radial-gradient(ellipse at 8% 0%,#103f40,transparent 47%),#091522;background-attachment:fixed
+}
+#portalTopbar,#portal .glass{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+#portalTopbar .logo,#portal .primary,#portalTopbar .primary,#portal .nav-button[aria-current=page]{background:#046c59;color:white}
+#portalTopbar .top-actions,.content-header,.tools12,.bar12,.legend12,.tools12 button,.commands12 button{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#portalTopbar .theme12{width:auto;min-height:40px;padding:6px 9px}
+#portal .sidebar{padding:13px}
+#portal .sidebar-title{padding-bottom:12px}
+#portal .nav-button{font-size:13px;min-height:40px;padding:8px 10px;border-radius:9px}
+#portal .nav-icon{background:none;border:none;width:19px;height:19px}
+#portal .nav-label{font-size:10px;letter-spacing:.12em;margin:18px 10px 6px}
+#portal .nav-icon svg,.tools12 svg,.commands12 svg,.summary12 svg,#stats svg{width:18px;height:18px;stroke-width:1.8}
+#portal .content-header{justify-content:flex-start}
+.tools12{margin-left:auto}
+.tools12 button{padding:9px 12px}
+.tools12 kbd{border:1px solid var(--border);border-radius:5px;padding:0 6px;color:var(--muted)}
+#portal .commands12{width:min(470px,92vw);padding:16px;background:var(--surface);color:var(--ink);backdrop-filter:blur(28px);border:1px solid var(--border);border-radius:18px}
+.commands12::backdrop{background:#081c2b88}
+.commands12>div{overflow:auto;max-height:50vh;margin:12px 0}
+.commands12>div button{width:100%;margin:3px 0;text-align:left}
+#portal .hero{background:radial-gradient(circle at 82% 10%,#35b5934d,transparent 35%),linear-gradient(115deg,#0a2738,#085750);color:white;min-height:156px}
+#portal .hero :is(.overline,.hero-desc,.muted,h2){color:#f2fffc}
+#portal .hero .hero-orb{height:98px;width:98px;background:#ffffff12;outline:1px solid #afffe666;border:1px solid #afffe650;box-shadow:none}
+#portal .hero-orb span{font-size:36px}
+#portal .stat{border-radius:14px}
+#portal .stat-icon{display:grid;place-items:center;padding:8px;background:var(--hover);border-radius:10px}
+#portal .stat:hover{border-color:var(--accent)}
+#portal :is(.nav-button,.primary,.quiet):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(min-width:961px){
+ #portal .sidebar{max-height:calc(100dvh - 112px);overflow:auto;scrollbar-width:thin;top:98px}
+ #portal.compact12{grid-template-columns:72px minmax(0,1fr)}
+ #portal.compact12 .sidebar :is(.sidebar-title,.nav-label,.sidebar-foot,.v101-badge){display:none}
+ #portal.compact12 .nav-button{font-size:0;gap:0;justify-content:center}
+}
+@media(max-width:960px){.tools12 button:first-child,.tools12 kbd{display:none}}
+@media(max-width:640px){
+ #portalTopbar{position:static;flex-wrap:wrap}
+ #portalTopbar .top-actions{gap:5px;width:100%;justify-content:space-between}
+ #portal .content-header{gap:6px}
+ #portal .content-header h1{font-size:20px}
+ #portal .hero .hero-orb{display:none}
+ #portal .panel{padding:12px}
+ #portal .tools12 button{font-size:12px;padding:8px}
+}
+.f11-body,.f11-head,.f11-stats,.f11-tabs{font-family:"Be Vietnam Pro",system-ui,sans-serif;min-width:0}
+.f11-head h2,.f11-body h3{letter-spacing:-.025em}
+.f11-stats.summary12{grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr))}
+.summary12 .f11-stat{padding:14px;border:1px solid #809e962e}
+.summary12 svg{margin-bottom:7px;color:var(--accent)}
+.summary12 .f11-stat strong{font-size:clamp(15px,1.32vw,22px);letter-spacing:-.04em}
+.summary12 .f11-stat:nth-child(3){background:linear-gradient(120deg,#093345,#04775c);color:white}
+.summary12 .f11-stat:nth-child(3) :is(svg,strong,small){color:white}
+.f11-tabs button{border-radius:9px;font-size:13px;min-height:41px;padding:8px 11px}
+.f11-tabs button.active{background:#056854;color:white}
+.bar12{justify-content:space-between;margin:12px 0}
+.bar12 label,.f11-controls label{min-width:0}
+.charts12{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(230px,1fr);gap:14px;margin-bottom:24px}
+.plot12{background:linear-gradient(150deg,#102c40,#0a3839);color:#e7fff8;min-width:0;padding:20px;border-radius:16px;box-shadow:0 10px 26px #071d3014;font-size:13px;font-variant-numeric:tabular-nums}
+.plot12 h4,.plot12 b,.plot12 small,.plot12 strong{color:inherit;margin:0}
+.plot12>svg{display:block;width:100%;margin:10px auto;color:#89e2d1}
+.plot12:nth-child(2)>svg{max-width:144px}
+.plot12:nth-child(2){overflow:auto;max-height:465px}
+.plot12 g{cursor:pointer}
+.plot12 g:is(:focus,:hover) rect:first-child{fill:#ffffff12}
+.legend12 span:before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#22b896}
+.legend12 .spend12:before{background:#eaa14a}
+.read12{display:block;min-height:3.1em}
+.category12{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px;padding:7px 0;border-top:1px solid #ffffff1f;overflow-wrap:anywhere}
+.months12{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin-top:10px}
+.months12 button{max-width:130px;padding:9px 2px;border:1px solid #16867140;color:var(--accent);background:#20987812}
+.months12 button[aria-expanded=true]{background:#056854;color:white}
+.months12 button small{font-size:11px;color:inherit;margin:3px 0 0}
+html[data-theme=dark] #portal .f11-in{color:#69e5c1}
+html[data-theme=dark] #portal .f11-out{color:#ffbe88}
+@media(max-width:1040px){.charts12{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ .f11-stats.summary12{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .summary12 .f11-stat:nth-child(3){grid-column:1/-1;grid-row:1}
+ .summary12 .f11-stat{padding:10px}
+ .plot12{padding:12px;font-size:12px}
+ .months12{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .f11-head select,.bar12 label{width:100%}
+ .f11-controls{grid-template-columns:minmax(0,1fr)}
+ .f11-body .f11-months{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:900px){
+ .f11-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,28%) auto;align-items:center;gap:4px 14px;padding:4px 0}
+ .f11-head :is(h2,p){grid-column:1;margin:0}
+ .f11-head label{grid-column:2;grid-row:1/3}
+ .f11-head button{grid-column:3;grid-row:1/3}
+}
+#portal .role-pill:empty,.print12{display:none}
+@media(max-width:640px){
+ #portalTopbar .top-actions{display:grid;grid-template-columns:1fr 1fr}
+ #portalTopbar .theme12{width:100%}
+ #portal .role-pill{font-size:11px}
+ .f11-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .f11-tabs button{white-space:normal;padding:6px;font-size:12px}
+ .f11-tabs button:nth-last-child(1):nth-child(odd){grid-column:1/-1}
+}
+@media print{
+ body:has(>.print12)>:not(.print12){display:none!important}
+ body:has(>.print12){background:white!important}
+ .print12{display:block;color:black;font:10pt/1.5 sans-serif}
+ .print12 table{width:100%;border-collapse:collapse}
+ .print12 :is(th,td){text-align:left;padding:5px;border:1px solid #aaa;overflow-wrap:anywhere}
+ .print12 tr{break-inside:avoid}
+}
